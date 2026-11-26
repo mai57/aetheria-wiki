@@ -77,6 +77,7 @@ const MODEL = {
   'controlled-destruction': X => ({plus:X / 100, castMul:1.2}),
   brutality: X => ({sep:1 + X / 100, neutral:true, note:'ตีเป็นไร้ธาตุเสมอ (ตัวคูณธาตุ = 1)'}),
   executioner: (X, T, e) => { const third = rng(/ดาเมจ \+(\d+)(?:-(\d+))?% กับทุกเป้า/, T, X / 3), below = rng(/ต่ำกว่า (\d+)%/, T, 50);
+    if (e.oneHit) return {plus:third / 100, note:'ตีทีเดียวตาย: เป้าเลือดเต็มตอนโดนตี ได้แค่ส่วน "กับทุกเป้า"'};
     return {plus:(third + (X - third) * below / 100) / 100, note:`เฉลี่ยตามเลือดเป้า: ต่ำกว่า ${below}% ได้เต็ม`}; },
   bloodlust: (X, T, e) => ({plus:e.bleed ? X / 100 : 0, note:e.bleed ? 'เป้าเลือดไหลจากศิลาฝังบาดแผล' : 'ต้องใส่คู่ศิลาฝังบาดแผล ไม่งั้นไม่ทำงาน'}),
   volley: (X, T, e) => ({post:X / 100}),
@@ -142,6 +143,7 @@ const VARIANT = {
   'blade-wide': {f:1, m:(X, T, e) => ({preTime:{dur:3, every:0.5, per:X / 100 * e.N}, note:'หมุน 3 วิ รัศมีกว้างขึ้น'})},
   'berserk-calm': {f:1, m:(X, T, e) => ({plus:X / 100 * Math.min(1, Math.max(0, (e.myHp - 50) / 40)), note:'เต็มค่าที่ HP 90% ขึ้นไป หมดที่ 50%'})},
   'executioner-prey': {f:1, m:(X, T, e) => { const third = rng(/ดาเมจ \+(\d+)(?:-(\d+))?% กับทุกเป้า/, T, X / 3), above = rng(/มากกว่า (\d+)%/, T, 70);
+    if (e.oneHit) return {plus:X / 100, note:`ตีทีเดียวตาย: เป้าเลือดเต็ม (มากกว่า ${above}%) ได้เต็มทุกครั้ง`};
     return {plus:(third + (X - third) * (100 - above) / 100) / 100, note:`เฉลี่ยตามเลือดเป้า: มากกว่า ${above}% ได้เต็ม`}; }},
   'multistrike-triple': {f:0.697, m:(X, T) => ({repeat:3, repeatX:X / 100, cdMul:1 + rng(/คูลดาวน์ \+(\d+)%/, T, 10) / 100, note:'สกิลออก 3 รอบ รอบละ X%'})},
   'flurry-opener': {f:1.1},
@@ -226,7 +228,8 @@ function simulate(info, lv, picks, env){
     // every hit of the cast in order: the normal round, then any repeat rounds (Multistrike);
     // each hit can add a Trauma stack, count toward Combo's 5th hit and Ruthless' 3rd hit
     let hs = 0, k = 0;
-    const rounds = agg.repeat || 1, w = agg.repeat ? agg.repeatX : 1;
+    // one-hit kills: the first round kills, so Multistrike's later rounds have nothing left to hit
+    const rounds = env.oneHit ? 1 : agg.repeat || 1, w = agg.repeat ? agg.repeatX : 1;
     for (let round = 0; round < rounds; round++) {
       for (let j = 1; j <= n; j++) {
         k++;
@@ -259,6 +262,12 @@ function simulate(info, lv, picks, env){
   }
   const total = [...src.values()].reduce((a, v) => a + v, 0);
   for (const {p, eff} of effs) if (!eff) warn.push(`${pickName(p)}: ยังไม่ได้คำนวณผลของศิลานี้`);
+  if (env.oneHit) for (const {p} of effs) {
+    const id = p.st.id;
+    if (agg.repeat && id === 'multistrike') warn.push(`${pickName(p)}: ตีทีเดียวตาย — นับแค่รอบแรก รอบที่เหลือไม่มีเป้าให้ตี`);
+    if (id === 'trauma') warn.push(`${pickName(p)}: ตีทีเดียวตาย — ชั้นอยู่ต่อเฉพาะถ้าตีมอนตัวต่อไปภายใน ${agg.traumaReset} วิ (ตัวจำลองถือว่าทัน)`);
+    if (id === 'mirage') warn.push(`${pickName(p)}: ตีทีเดียวตาย — เงาต้องมีมอนอีกตัวในระยะ 6 ช่อง ไม่งั้นเสียเปล่า (ตัวจำลองถือว่ามี)`);
+  }
   return {total, dps:total / env.D, casts, cycle, src, effs, B0, base, cf, n, warn};
 }
 function checkPicks(info, tags, picks){
@@ -274,13 +283,13 @@ const reqText = st => { const r = st.requires || {}, f = a => a.map(t => TAG_TH[
   return [r.all?.length ? f(r.all) : '', r.any?.length ? 'อย่างใดอย่างหนึ่ง: ' + r.any.map(t => TAG_TH[t] || t).join(' / ') : '', r.not?.length ? 'ไม่ใช่: ' + r.not.map(t => TAG_TH[t] || t).join(' / ') : ''].filter(Boolean).join(' · '); };
 
 /* ---------- state ---------- */
-calc.sim = Object.assign({N:1, D:30, crit:0, critDmg:150, elMult:1, myHp:100, minI:0.2, castPct:0, bonus:0, party:false, frozen:false, near:true, roll:'avg', searchTier:'legendary', searchLv:1, searchVary:false, per:{}}, calc.sim || {});
+calc.sim = Object.assign({N:1, D:30, crit:0, critDmg:150, elMult:1, myHp:100, minI:0.2, castPct:0, bonus:0, party:false, frozen:false, near:true, oneHit:false, roll:'avg', searchTier:'legendary', searchLv:1, searchVary:false, per:{}}, calc.sim || {});
 // v2: default delay 0.5 → 0.2 s (in-game counts showed ~0.2 s or less); move players still on the old default
 if ((calc.sim.v || 1) < 2) { if (+calc.sim.minI === 0.5) calc.sim.minI = 0.2; calc.sim.v = 2; }
 const simState = id => calc.sim.per[id] ||= {lv:null, stones:[], tags:null, real:0};
 const simTags = info => new Set(simState(info.s.id).tags || [...info.guess]);
 const sockets = lv => UNLOCK.filter(u => lv >= u).length;
-const envOf = () => { const s = calc.sim; return {N:Math.max(1, +s.N || 1), D:Math.max(1, +s.D || 30), crit:+s.crit || 0, critDmg:+s.critDmg || 150, elMult:+s.elMult || 0, myHp:+s.myHp || 100, minI:Number.isFinite(+s.minI) && s.minI !== '' ? Math.max(0, +s.minI) : 0.2, castPct:Math.min(100, Math.max(0, +s.castPct || 0)), bonus:+s.bonus || 0, party:!!s.party, frozen:!!s.frozen, near:!!s.near, roll:s.roll}; };
+const envOf = () => { const s = calc.sim; return {N:Math.max(1, +s.N || 1), D:Math.max(1, +s.D || 30), crit:+s.crit || 0, critDmg:+s.critDmg || 150, elMult:+s.elMult || 0, myHp:+s.myHp || 100, minI:Number.isFinite(+s.minI) && s.minI !== '' ? Math.max(0, +s.minI) : 0.2, castPct:Math.min(100, Math.max(0, +s.castPct || 0)), bonus:+s.bonus || 0, party:!!s.party, frozen:!!s.frozen, near:!!s.near, oneHit:!!s.oneHit, roll:s.roll}; };
 const picksOf = (info, st) => (st.stones || []).slice(0, sockets(st.lv)).filter(x => x && stoneById.has(x.id)).map(x => ({st:stoneById.get(x.id), tier:x.tier || 'legendary', lv:x.lv || 1, val:+x.val || 0, sdmg:+x.sdmg || 0, cspd:+x.cspd || 0, cdr:+x.cdr || 0, vary:!!(x.vary && VARS.has(x.id))}));
 
 function bestCombos(info, lv, tags, env){
@@ -332,7 +341,7 @@ function simDetail(info){
       ${num('N', 'มอนในระยะ', 56, 1, ' ตัว')}${num('D', 'ตีต่อเนื่อง', 60, 1, ' วิ')}${num('minI', 'ดีเลย์ขั้นต่ำต่อการกด', 60, 0.1, ' วิ')}${info.statCast ? num('castPct', 'ร่ายเร็วขึ้น', 56, 1, ' %') : ''}</div>
     ${info.statCast ? `<p class="note" style="margin-top:-4px">"ร่ายเร็วขึ้น" = ตัวเลขในหน้าตัวละคร (รวม DEX/INT และอุปกรณ์แล้ว) ลดเฉพาะเวลาร่ายส่วนแรก ร่ายตายตัวไม่ลด → ร่ายจริง ${((info.castV * Math.max(0, 1 - Math.min(100, +S.castPct || 0) / 100)) + info.castF).toFixed(2)} วิ (ไม่รวมศิลา) · ดีเลย์ 0.2 วิมาจากการนับในเกม (Blizzard / Thunder ใส่ครบ 3 สกิลใน auto)</p>` : ''}
     <div class="cc-ctl">${num('crit', 'CRIT', 60, 1, ' %')}${num('critDmg', 'ดาเมจคริ', 64, 1, ' %')}${num('elMult', 'ตัวคูณธาตุ', 56, 0.05)}${num('bonus', 'ดาเมจสกิลนี้เพิ่ม (อาวุธ/พาสซีฟ/เจม)', 64, 1, ' %')}</div>
-    <div class="cc-ctl">${num('myHp', 'HP ตัวเอง', 56, 1, ' %')}${chk('party', 'ตีพร้อมปาร์ตี้')}${chk('frozen', 'เป้าแข็งอยู่')}${chk('near', 'เป้าอยู่ใกล้ 3 ช่อง')}
+    <div class="cc-ctl">${num('myHp', 'HP ตัวเอง', 56, 1, ' %')}${chk('party', 'ตีพร้อมปาร์ตี้')}${chk('frozen', 'เป้าแข็งอยู่')}${chk('near', 'เป้าอยู่ใกล้ 3 ช่อง')}${chk('oneHit', 'ตีทีเดียวตาย (เป้าเลือดเต็มทุกครั้ง)')}
       <label>ค่าศิลา <select data-sim="roll">${[['min','ต่ำสุด'],['avg','กลาง'],['max','สูงสุด']].map(([v, l]) => `<option value="${v}"${S.roll === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="cc-ctl"><label>ดาเมจจริงของสกิลนี้ 1 ครั้ง (ไม่ใส่ศิลา) <input type="number" data-sim-real value="${st.real || ''}" placeholder="ไม่ใส่ก็ได้" style="width:120px"></label>
       <span class="note">ใส่แล้วจะแสดงเป็นตัวเลขดาเมจโดยประมาณ แทน % ของ ${unit}</span></div>
