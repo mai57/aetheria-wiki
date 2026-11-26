@@ -596,6 +596,16 @@ function itemDetail(i){
   if (i.ascend) h += `<section><h2>อัปเกรด (Ascend)</h2>${generic(i.ascend)}</section>`;
   return h;
 }
+/* ---------- stacking rules shown only in the in-game stone tooltip (not in wiki-data), checked 26 Nov 2026 ---------- */
+const NO_MULT = 'ดาเมจสกิลที่ศิลานี้เพิ่ม คิดจากดาเมจก่อนศิลาแล้วบวกเข้าไป ไม่คูณกับศิลาเพิ่มดาเมจทั้งสกิล';
+const STONE_TOOLTIP = {
+  precision: {add: NO_MULT},
+  cull: {add: NO_MULT},
+  swift: {add: NO_MULT},
+  trauma: {note: 'tooltip ในเกมไม่มีบรรทัด "ไม่คูณกับศิลาเพิ่มดาเมจทั้งสกิล" — ดาเมจจากชั้น Trauma คูณกับศิลาดาเมจทั้งสกิล (เช่น Brutality) ด้วย'},
+};
+const STACK_NOTE = 'ผลต่อการจัดศิลา: ศิลาเสริมที่มีบรรทัดนี้ (Precision / Culling / Swift Cast) ได้ +% จากดาเมจก่อนศิลาเท่านั้น ไม่โดนคูณด้วย Brutality / Multistrike / Combo ฯลฯ · ตัวจำลองดาเมจยังคิดแบบเดิม (คูณกัน)';
+
 /* ---------- skill awakening (ปลุกพลังสกิล) ----------
    Not in the game's wiki-data (the game sends it only to logged-in players): from the in-game patch notes (20 Nov 2026). */
 const LANCE_AWAKEN = {
@@ -820,7 +830,7 @@ const CATS = {
       const vName = v => (v.id.startsWith(s.id + '-') ? v.id.slice(s.id.length + 1) : v.id.split('-').pop()).replace(/(^|-)(\w)/g, (_, d, c) => (d ? ' ' : '') + c.toUpperCase());
       let h = `<div class="dh"><div><h1>${esc(s.name || s.thai)}</h1><div class="sub">${esc(s.thai||'')} · ${esc(s.id)}${s.role ? ' · ' + esc(s.role) : ''}</div>
         ${vs.length ? `<div class="tags"><button type="button" class="tag star" style="cursor:pointer;font:inherit" data-jump="stone-vars">✦ มีแปรผัน: ${esc(vs.map(v => v.thai).join(', '))} ↓</button></div>` : ''}</div></div>`;
-      if (s.effect) h += `<section><p>${esc(s.effect)}</p></section>`;
+      if (s.effect) h += `<section><p>${esc(s.effect.replace(/\{\w+\}/g, '?'))}</p>${/\{\w+\}/.test(s.effect) ? '<p class="note">? = ค่าตามระดับในตารางด้านล่าง</p>' : ''}</section>`;
       if (s.tiers?.length) h += `<section><h2>ระดับ</h2><div class="tw"><table><tr><th>ระดับ</th><th>ผล</th></tr>${s.tiers.map(t => `<tr><td class="r-${t.tier}">${esc(RARITY[t.tier]||t.tier)}</td><td>${esc(t.text)}</td></tr>`).join('')}</table></div></section>`;
       for (const v of vs) h += `<section id="stone-vars"><h2>✦ แปรผัน: ${esc(vName(v))} · ${esc(v.thai)}</h2>
         <p>${esc(v.effect)}</p>
@@ -850,7 +860,12 @@ const CATS = {
           <p class="note">สูตร: ค่าหลัก = (ค่าสุ่ม + ขั้นตีบวก × ค่าเพิ่มต่อขั้น) × (1 + ${PER_LV}% × (เลเวล − 1)) — ตีบวกเพิ่มเท่ากันทุกขั้น และเลเวลคูณทับค่าที่ตีบวกแล้ว · ตีบวกเพิ่มขั้นละเท่าไรมี 2 สูตรที่ตรงกับในเกม: <b>A</b> = 12.5% ของค่าสูงสุดระดับธรรมดา (ศิลาธรรมดาทุกก้อน, Trauma, Arcane Flow) · <b>B</b> = % ของค่าสูงสุดของระดับนั้น หายาก 5% / มหากาพย์ ~2% (Cooldown Recovery, Brutality, Multistrike) · ศิลาชนิดอื่นเลือกสูตรที่ทำให้ค่าสุ่มอยู่ในช่วงของระดับ</p></section>`;
       }
       if (s.requires) h += `<section><h2>ใช้กับ</h2>${generic(s.requires)}</section>`;
-      if (s.conditions?.length) h += `<section><h2>เงื่อนไข</h2><ul class="plain">${s.conditions.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>`;
+      const tip = STONE_TOOLTIP[s.id], conds = [...(s.conditions || [])];
+      const extra = tip?.add && !conds.some(c => c.includes('ไม่คูณกับศิลาเพิ่มดาเมจทั้งสกิล') && c.includes('บวกเข้าไป')) ? tip.add : null;
+      if (conds.length || extra || tip?.note) h += `<section><h2>เงื่อนไข</h2><ul class="plain">${conds.map(c => `<li>${esc(c)}</li>`).join('')}
+        ${extra ? `<li><b>${esc(extra)}</b> <span class="note">(จาก tooltip ในเกม — วิกิทางการไม่มีบรรทัดนี้)</span></li>` : ''}
+        ${tip?.note ? `<li class="note">${esc(tip.note)}</li>` : ''}</ul>
+        ${extra || tip?.note ? `<p class="note">${esc(STACK_NOTE)}</p>` : ''}</section>`;
       return h;
     },
   },
