@@ -94,7 +94,13 @@ const MODEL = {
   jackpot: (X, T) => { const p = rng(/โอกาส (\d+)%/, T, 7) / 100; return {jackpot:1 + p * (X - 1), note:`ค่าเฉลี่ย: โอกาส ${p * 100}% คูณ ×X`}; },
   'fire-dragon': (X, T, e) => ({set:X / 100, post:0.6 * e.N, note:'หัวมังกร X% + ไฟลุก 15% × 4 วิ ทุกตัวในวง'}),
   berserk: (X, T, e) => ({plus:X / 100 * Math.min(1, Math.max(0, (90 - e.myHp) / 60))}),
+  // support stones whose in-game tooltip says their "ดาเมจสกิลนี้ +P%" is taken from the damage before stones and added on,
+  // not multiplied by whole-skill stones (checked 26 Nov 2026): out = P in the same units as the skill-damage pool
+  precision: (X, T) => ({critAdd:X, out:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'Critical +X ทั้งสกิล · ดาเมจ +P% บวกนอกศิลาทั้งสกิล (tooltip)'}),
+  cull: (X, T) => ({out:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'ดาเมจ +P% บวกนอกศิลาทั้งสกิล (tooltip) · ฆ่าทันทีตอนเลือดต่ำไม่ได้คิด'}),
+  swift: (X, T) => ({castMul:Math.max(0, 1 + X / 100), out:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'ร่ายเร็วขึ้น · ดาเมจ +P% บวกนอกศิลาทั้งสกิล (tooltip)'}),
   // support stone: cooldown −X% (adds to other cooldown cuts) and the tier's own flat "ดาเมจสกิลนี้ +P%"
+  // (no tooltip checked yet for this one, so its +P% is still multiplied like before)
   'cooldown-recovery': (X, T) => ({plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, cdCut:X / 100, note:'คูลดาวน์ −X% และดาเมจตามที่เขียนในศิลา'}),
   'charged-cast': X => ({plus:X / 100, castAdd:2.4, note:'ชาร์จ 3 ขั้น +2.4 วิ'}),
   'divine-dice': X => ({plus:X / 100, note:'ธาตุสุ่มทุกครั้ง (ไม่ได้คิดตัวคูณธาตุ)'}),
@@ -139,9 +145,13 @@ const VARIANT = {
     return {plus:(third + (X - third) * (100 - above) / 100) / 100, note:`เฉลี่ยตามเลือดเป้า: มากกว่า ${above}% ได้เต็ม`}; }},
   'multistrike-triple': {f:0.697, m:(X, T) => ({repeat:3, repeatX:X / 100, cdMul:1 + rng(/คูลดาวน์ \+(\d+)%/, T, 10) / 100, note:'สกิลออก 3 รอบ รอบละ X%'})},
   'flurry-opener': {f:1.1},
+  // Deadly: crit damage +25/30/35/40% by tier (+1% per stone level above 1; +2% per refine not counted) instead of Critical
+  'precision-deadly': {f:1, m:(X, T, e) => ({critDmgAdd:rng(/ดาเมจคริ \+(\d+)%/, T, 25) + Math.round((e.lvScale - 1) * 100 / PER_LV), out:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'ดาเมจคริเพิ่ม แทน Critical · ดาเมจ +P% บวกนอกศิลาทั้งสกิล'})},
+  'cull-reaper': {f:1.5},
+  'swift-blitz': {f:1, m:(X, T) => ({castMul:Math.max(0, 1 - rng(/เวลาร่ายสกิลนี้ -(\d+)%/, T, 45) / 100), out:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'ร่ายเร็วขึ้น 45% · ดาเมจ +P% บวกนอกศิลาทั้งสกิล'})},
   'trauma-quick': {f:2.2, m:X => ({trauma:X / 100, traumaMax:5, traumaReset:3, delayMul:1.15, note:'สูงสุด 5 ชั้น (หายถ้าไม่ได้ตี 3 วิ)'})},
   'spell-totem-giant': {f:2.2, m:(X, T, e) => ({preTime:{dur:8, every:2.4, per:X / 100 * e.skillT}, cdMul:1.3})},
-  'mirage-assassin': {f:3.6, m:(X, T, e) => ({preTime:{dur:1.2, every:1.2, per:X / 100 * e.skillT}, note:'ร่างเงาพุ่งใส่ครั้งเดียวต่อการกด (ออกได้ทุก 1.2 วิ)'})},
+  'mirage-assassin': {f:3.6, m:(X, T, e) => ({preTime:{dur:1.2, every:1.2, per:X / 100 * e.skillT, onCast:true}, note:'ร่างเงาพุ่งใส่ครั้งเดียวต่อการกด (ออกได้ทุก 1.2 วิ)'})},
   'time-bomb-short-fuse': {f:1},
   'aftershock-double': {f:0.55, m:(X, T, e) => ({post:2 * X / 100 * e.skillT, note:'พื้นสั่น 2 ครั้ง ครั้งละ X%'})},
   'storm-follow-anchor': {f:0.75, m:(X, T, e) => ({preTime:{dur:6, every:1, per:X / 100 * e.N}, note:'พื้นที่ค้างตรงที่ร่าย 6 วิ (ถือว่ามอนยังอยู่ในวง)'})},
@@ -183,10 +193,10 @@ function simulate(info, lv, picks, env){
     const f = modelFn(p.st, p.vary);
     effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:1 + PER_LV * (p.lv - 1) / 100}) : null});
   }
-  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
+  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
   for (const {eff} of effs) if (eff) {
     if (eff.repeat) { agg.repeat = eff.repeat; agg.repeatX = eff.repeatX; }
-    for (const k of ['plus','hitsAdd','castAdd','primary','trauma','combo','ruthless','arcane','hex']) if (eff[k]) agg[k] += eff[k];
+    for (const k of ['plus','hitsAdd','castAdd','primary','trauma','combo','ruthless','arcane','hex','critAdd','critDmgAdd']) if (eff[k]) agg[k] += eff[k];
     for (const k of ['sep','castMul','delayMul','directMul','jackpot']) if (eff[k]) agg[k] *= eff[k];
     // cooldown changes add up (in-game counts: Cooldown Recovery ✦ −29% + a −4% line ≈ −33%)
     if (eff.cdMul) agg.cdAdd += eff.cdMul - 1;
@@ -195,7 +205,7 @@ function simulate(info, lv, picks, env){
     if (eff.neutral) agg.neutral = true;
     for (const k of ['traumaMax','traumaReset','comboEvery','ruthlessEvery','tide']) if (eff[k]) agg[k] = eff[k];
   }
-  const E = agg.neutral ? 1 : env.elMult, c = Math.min(1, Math.max(0, env.crit / 100)), cmul = env.critDmg / 100;
+  const E = agg.neutral ? 1 : env.elMult, c = Math.min(1, Math.max(0, (env.crit + agg.critAdd) / 100)), cmul = (env.critDmg + agg.critDmgAdd) / 100;
   const sdmg = picks.reduce((a, p) => a + (+p.sdmg || 0), 0);
   for (const p of picks) if (p.cspd) agg.castMul *= Math.max(0, 1 - p.cspd / 100);
   for (const p of picks) if (p.cdr) agg.cdAdd -= p.cdr / 100;
@@ -238,8 +248,11 @@ function simulate(info, lv, picks, env){
       if (!eff) continue;
       const key = p.st.id;
       if (eff.post) add(key, base * hs * agg.sep * agg.jackpot * hx * eff.post);
+      // support +P% from the tooltip rule: once per cast on the skill's own hits (with crit), outside whole-skill stones, Trauma, Combo and Multistrike rounds
+      if (eff.out) add(key, pct * E * eff.out * n * cf * agg.directMul * hx * skillT);
       if (eff.pre) add(key, B0 * eff.pre * hx);
-      if (eff.preTime) add(key, B0 * eff.preTime.per * Math.min(eff.preTime.dur, cycle) / eff.preTime.every * hx);
+      // onCast: comes out only when the skill is pressed and it is off its own cooldown → once every ceil(every / cycle) presses
+      if (eff.preTime) add(key, B0 * eff.preTime.per * (eff.preTime.onCast ? 1 / Math.max(1, Math.ceil(eff.preTime.every / cycle - 1e-9)) : Math.min(eff.preTime.dur, cycle) / eff.preTime.every) * hx);
       if (eff.dot) add(key, B0 * eff.dot.pct * Math.min(eff.dot.sec, cycle) * skillT * hx);
     }
     t += cycle;
@@ -323,7 +336,7 @@ function simDetail(info){
       <label>ค่าศิลา <select data-sim="roll">${[['min','ต่ำสุด'],['avg','กลาง'],['max','สูงสุด']].map(([v, l]) => `<option value="${v}"${S.roll === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="cc-ctl"><label>ดาเมจจริงของสกิลนี้ 1 ครั้ง (ไม่ใส่ศิลา) <input type="number" data-sim-real value="${st.real || ''}" placeholder="ไม่ใส่ก็ได้" style="width:120px"></label>
       <span class="note">ใส่แล้วจะแสดงเป็นตัวเลขดาเมจโดยประมาณ แทน % ของ ${unit}</span></div>
-    <p class="note">"ดาเมจสกิลนี้เพิ่ม" = รวมโบนัสดาเมจสกิลนี้จากพาสซีฟ อาวุธ และเจม เช่น Shadow Fang: Swift Fang +100% + Voidpiercer +10 +85% + เจม — บรรทัด "ดาเมจสกิลนี้ +%" ของศิลาจะบวกเข้ากองนี้ (ยืนยันกับในเกมแล้ว) · CRIT 100% ขึ้นไป = คริทุกครั้ง · "ดาเมจคริ" ตามหน้า status (เช่น 198% = ตอนคริแรง 1.98 เท่า) · ตัวคูณธาตุดูได้จากหน้าแผนที่ (เช่นพิษตีน้ำ = 1.25)</p></section>`;
+    <p class="note">"ดาเมจสกิลนี้เพิ่ม" = รวมโบนัสดาเมจสกิลนี้จากพาสซีฟ อาวุธ และเจม เช่น Shadow Fang: Swift Fang +100% + Voidpiercer +10 +85% + เจม — บรรทัด "ดาเมจสกิลนี้ +%" ของศิลาจะบวกเข้ากองนี้ (ยืนยันกับในเกมแล้ว) · ยกเว้นดาเมจ +P% ในตัวของศิลาเสริม Precision / Culling / Swift Cast ซึ่งบวกแยกนอกศิลาทั้งสกิล ไม่โดนคูณด้วย Brutality / Berserk / Multistrike / Trauma (ตาม tooltip ในเกม) · CRIT 100% ขึ้นไป = คริทุกครั้ง · "ดาเมจคริ" ตามหน้า status (เช่น 198% = ตอนคริแรง 1.98 เท่า) · ตัวคูณธาตุดูได้จากหน้าแผนที่ (เช่นพิษตีน้ำ = 1.25)</p></section>`;
   h += `<section><h2>ศิลาที่ใส่ <span class="note">(สกิล Lv.${st.lv} มี ${k} ช่อง — ปลดช่องที่ Lv.${UNLOCK.join(' / ')})</span></h2>
     ${k ? Array.from({length:k}, (_, i) => { const x = (st.stones || [])[i] || {}; return `<div class="cc-ctl"><b>ช่อง ${i + 1}</b>
       <select data-sim-stone="${i}" style="flex:1;min-width:200px">${stoneOpt(x.id)}</select>
