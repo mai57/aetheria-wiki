@@ -141,6 +141,8 @@ const VARIANT = {
   'cooldown-recovery-rapid': {f:2},
   'meteor-heavy': {f:2.2, m:(X, T, e) => ({pre:X / 100 * Math.min(2 * e.N, 3), cdMul:1.2, note:'ดาวตกยักษ์ 3 ลูก'})},
   'blade-wide': {f:1, m:(X, T, e) => ({preTime:{dur:3, every:0.5, per:X / 100 * e.N}, note:'หมุน 3 วิ รัศมีกว้างขึ้น'})},
+  // Tamed: 60% of the normal value, but the skill keeps its weapon / endow element
+  'brutality-tamed': {f:0.6, m:X => ({sep:1 + X / 100, note:'คูณแยก และยังได้ธาตุจากอาวุธ / เอ็นโดว'})},
   'berserk-calm': {f:1, m:(X, T, e) => ({plus:X / 100 * Math.min(1, Math.max(0, (e.myHp - 50) / 40)), note:'เต็มค่าที่ HP 90% ขึ้นไป หมดที่ 50%'})},
   'executioner-prey': {f:1, m:(X, T, e) => { const third = rng(/ดาเมจ \+(\d+)(?:-(\d+))?% กับทุกเป้า/, T, X / 3), above = rng(/มากกว่า (\d+)%/, T, 70);
     if (e.oneHit) return {plus:X / 100, note:`ตีทีเดียวตาย: เป้าเลือดเต็ม (มากกว่า ${above}%) ได้เต็มทุกครั้ง`};
