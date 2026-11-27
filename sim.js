@@ -108,6 +108,20 @@ const MODEL = {
   'party-combo': (X, T, e) => ({post:e.party ? X / 100 * e.N : 0, note:e.party ? '' : 'ต้องตีพร้อมปาร์ตี้'}),
   'time-bomb': (X, T, e) => ({post:X / 100 * e.N, cdMul:1.1}),
   'gold-rush': X => ({plus:X / 100, note:'Zeny +400%'}),
+  // ---- added 27 Nov 2026 ----
+  // Second Wind: chance to reset the cooldown ≈ the cooldown cut by that chance on average; +P% like Cooldown Recovery (tooltip not checked)
+  'second-wind': (X, T) => ({cdCut:X / 100, plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'เฉลี่ย: โอกาสรีเซ็ตคูลดาวน์ ≈ คูลดาวน์ลดเท่าโอกาส · ติดเฉพาะตอนกดเอง'}),
+  spread: X => ({plus:X / 100, note:'พื้นที่ +1 ช่อง — ปรับ "มอนในระยะ" เอง'}),
+  // explosion = X% of the dead monster's Max HP; with one-hit kills Max HP ≈ the killing hit. A single-target skill's kill hits the other N−1
+  detonate: (X, T, e) => ({post:e.oneHit && e.skillT === 1 ? X / 100 * (e.N - 1) : 0, note:!e.oneHit ? 'คิดเฉพาะโหมดตีทีเดียวตาย (ต้องรู้ HP มอน)' : e.skillT > 1 ? 'สกิลวงฆ่าทุกตัวพร้อมกัน ระเบิดไม่มีตัวให้โดน' : 'ถือว่า HP มอน ≈ ดาเมจที่ฆ่า · ไม่ได้คิดระเบิดต่อทอด'}),
+  // seals: one every ~3 s (game text only says "every few seconds"), full at 2–3 → released on the next cast
+  unleash: (X, T, e) => ({preTime:{dur:2.5 * 3, every:3, per:X / 100 * e.skillT}, note:'ถือว่าได้ผนึกทุก 3 วิ เต็ม 2.5 ดวง (เกมบอกแค่ "ทุกไม่กี่วิ") · ติดเฉพาะตอนกดเอง'}),
+  'landing-blast': (X, T, e) => ({pre:X / 100 * e.N, note:'ถือว่ามอนทุกตัวอยู่รอบจุดลง'}),
+  'cluster-trap': (X, T) => ({directMul:2 * (1 - rng(/ดาเมจกับดัก -(\d+)%/, T, 30) / 100), note:'ถือว่ากับดักทั้ง 2 อันโดน'}),
+  sanctify: (X, T, e) => ({directMul:e.undead ? 1 + X / 100 : 1, note:e.undead ? '' : 'ได้เฉพาะเป้าอันเดด / ปีศาจ (ติ๊ก "เป้าเป็นอันเดด / ปีศาจ")'}),
+  penetration: (X, T, e) => ({pen:X / 100, note:e.elMult < 1 ? 'ลดโทษการต้านธาตุ' : 'ได้เฉพาะเป้าที่ต้านธาตุ (ตัวคูณธาตุต่ำกว่า 1)'}),
+  // Element Shift: set "ตัวคูณธาตุ" to the new element; common −5%, rare+ +X% on targets weak to it
+  convert: (X, T, e) => ({directMul:X <= 0 ? 0.95 : e.elMult > 1 ? 1 + X / 100 : 1, note:'ตั้ง "ตัวคูณธาตุ" เป็นธาตุใหม่เอง' + (X > 0 && e.elMult <= 1 ? ' · โบนัสได้เฉพาะเป้าที่แพ้ธาตุ' : '')}),
   // extra hits, based on damage before stones
   chain: (X, T, e) => ({pre:X / 100 * Math.min(rng(/ทีละตัว (\d+) ตัว/, T, 2), e.N - 1)}),
   fork: (X, T, e) => ({pre:X / 100 * Math.min(2, e.N - 1)}),
@@ -183,7 +197,7 @@ const VARIANT = {
   'bloodlust-predator': {f:0.65, m:(X, T, e) => ({plus:e.bleed || e.frozen ? X / 100 : 0, note:e.bleed || e.frozen ? 'เป้าติดสถานะ' : 'ต้องให้เป้าติดสถานะก่อน (เลือดไหล มึน แช่แข็ง ช้า พิษ) — ติ๊ก "เป้าแข็งอยู่" หรือใส่ Impale'})},
   'overcharge-focus': {f:1, m:(X, T, e) => ({sep:(e.n + 1) / e.n * 1.05, plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100 * e.lvScale, cdMul:1 + X / 100 / e.lvScale, note:'ไม่ตีเพิ่ม แต่แต่ละครั้งแรงขึ้น (จำนวนครั้ง+1)/จำนวนครั้ง × 1.05'})},
   'controlled-destruction-rest': {f:1, m:X => ({plus:X / 100, cdMul:1.25, note:'คูลดาวน์ +25% แทนเวลาร่าย'})},
-  'focused-channel-calm': {f:1.3, m:X => ({plus:X / 100, castMul:1.2, note:'ได้เฉพาะเมื่อไม่โดนดาเมจ 3 วิก่อนสกิลออก (ตัวจำลองถือว่าไม่โดน)'})},
+  'focused-channel-calm': {f:1.3, m:(X, T, e) => ({plus:e.calm ? X / 100 : 0, castMul:1.2, note:e.calm ? 'ไม่โดนดาเมจ 3 วิก่อนสกิลออก' : 'ได้เฉพาะเมื่อไม่โดนดาเมจ 3 วิก่อนสกิลออก (ติ๊ก "ไม่โดนตี 3 วิก่อนสกิลออก")'})},
   'archmage-blood': {f:0.85, m:X => ({plus:X / 100, note:'SP ที่เพิ่มจ่ายเป็น HP'})},
   'pinpoint-sniper': {f:1.5, m:(X, T, e) => ({plus:e.near ? X / 100 * 2 / 7 : X / 200, note:e.near ? 'เป้าใกล้ (ถือว่า 3 ช่อง) ได้ 2/7' : 'ถือว่าระยะกลาง ได้ครึ่งหนึ่ง (เต็มที่ 8 ช่อง)'})},
   'returning-wide': {f:0.7},
@@ -196,6 +210,16 @@ const VARIANT = {
   'shatter-frost': {f:0.6, m:(X, T, e) => ({plus:e.frozen ? X / 100 : 0, note:e.frozen ? '' : 'ต้องให้เป้าแข็งหรือช้าก่อน (ติ๊ก "เป้าแข็งอยู่")'})},
   'meteor-core-frost': {f:0.8, m:(X, T, e) => ({pre:X / 100 * e.N, note:'ระเบิดเป็นธาตุน้ำ (ไม่ได้คิดตัวคูณธาตุ) + โอกาสแข็ง'})},
   'trap-support-alert': {f:0.85, m:X => ({plus:X / 100, note:'กับดักทำงานเมื่อศัตรูเข้าใกล้ 3 ช่อง'})},
+  'second-wind-reset': {f:1, m:(X, T) => ({cdCut:rng(/โอกาส (\d+)(?:-(\d+))?%/, T, 30) / 100, plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'โอกาสรีเซ็ตสูงขึ้น ดาเมจเพิ่มครึ่งเดียว'})},
+  'spread-vast': {f:1, m:() => ({plus:-0.2, note:'พื้นที่ +2 ช่อง แต่ดาเมจ −20% — ปรับ "มอนในระยะ" เอง'})},
+  'detonate-chain': {f:0.65},
+  'unleash-quick': {f:0.9, m:(X, T, e) => ({preTime:{dur:1.5, every:1.5, per:X / 100 * e.skillT}, note:'ผนึกทุก 1.5 วิ เต็ม 1 ดวง'})},
+  'landing-blast-twin': {f:0.65, m:(X, T, e) => ({pre:2 * X / 100 * e.N, note:'ระเบิดทั้งจุดออกตัวและจุดลง (ถือว่าโดนทุกตัวทั้ง 2 จุด)'})},
+  'cluster-trap-swarm': {f:1, m:(X, T) => ({directMul:3 * (1 - rng(/ดาเมจกับดัก -(\d+)%/, T, 47) / 100), note:'ถือว่ากับดักทั้ง 3 อันโดน'})},
+  'sanctify-judgement': {f:0.4, m:X => ({directMul:1 + X / 100, note:'ทุกเผ่า'})},
+  'penetration-exploit': {f:0.4, m:(X, T, e) => ({directMul:e.elMult > 1 ? 1 + X / 100 : 1, note:e.elMult > 1 ? '' : 'ได้เฉพาะเป้าที่แพ้ธาตุ (ตัวคูณธาตุเกิน 1)'})},
+  // Split: half the damage takes the new element (ตัวคูณธาตุ), half keeps the skill's own (taken as ×1); the bonus is on that half
+  'convert-split': {f:1, m:(X, T, e) => ({elHalf:true, directMul:e.elMult > 1 ? 1 + rng(/แพ้ธาตุ\? \+(\d+)%/, T, 20) / 200 : 1, note:'ครึ่งหนึ่งเป็นธาตุใหม่ อีกครึ่งถือว่า ×1'})},
 };
 const VARS = new Map((DATA.stones.variants?.list || []).map(v => [v.stone, v]));
 const varOf = st => VARS.get(st.id);
@@ -217,10 +241,11 @@ function simulate(info, lv, picks, env){
     const f = modelFn(p.st, p.vary);
     effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:1 + PER_LV * (p.lv - 1) / 100}) : null});
   }
-  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
+  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, pen:0, elHalf:false, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
   for (const {eff} of effs) if (eff) {
     if (eff.repeat) { agg.repeat = eff.repeat; agg.repeatX = eff.repeatX; }
-    for (const k of ['plus','hitsAdd','castAdd','primary','trauma','combo','ruthless','arcane','hex','critAdd','critDmgAdd']) if (eff[k]) agg[k] += eff[k];
+    for (const k of ['plus','hitsAdd','castAdd','primary','trauma','combo','ruthless','arcane','hex','critAdd','critDmgAdd','pen']) if (eff[k]) agg[k] += eff[k];
+    if (eff.elHalf) agg.elHalf = true;
     for (const k of ['sep','castMul','delayMul','directMul','jackpot']) if (eff[k]) agg[k] *= eff[k];
     // cooldown changes add up (in-game counts: Cooldown Recovery ✦ −29% + a −4% line ≈ −33%)
     if (eff.cdMul) agg.cdAdd += eff.cdMul - 1;
@@ -229,7 +254,10 @@ function simulate(info, lv, picks, env){
     if (eff.neutral) agg.neutral = true;
     for (const k of ['traumaMax','traumaReset','comboEvery','ruthlessEvery','tide']) if (eff[k]) agg[k] = eff[k];
   }
-  const E = agg.neutral ? 1 : env.elMult, c = Math.min(1, Math.max(0, (env.crit + agg.critAdd) / 100)), cmul = (env.critDmg + agg.critDmgAdd) / 100;
+  // Penetration lowers only a resist penalty (multiplier below 1); Element Shift Split puts half the damage on the new element
+  let E = agg.neutral ? 1 : env.elMult < 1 ? 1 - (1 - env.elMult) * (1 - Math.min(1, agg.pen)) : env.elMult;
+  if (agg.elHalf && !agg.neutral) E = (E + 1) / 2;
+  const c = Math.min(1, Math.max(0, (env.crit + agg.critAdd) / 100)), cmul = (env.critDmg + agg.critDmgAdd) / 100;
   const sdmg = picks.reduce((a, p) => a + (+p.sdmg || 0), 0);
   for (const p of picks) if (p.cspd) agg.castMul *= Math.max(0, 1 - p.cspd / 100);
   for (const p of picks) if (p.cdr) agg.cdAdd -= p.cdr / 100;
@@ -296,6 +324,9 @@ function checkPicks(info, tags, picks){
   const issues = [];
   const whole = picks.filter(p => isWhole(p.st));
   if (whole.length > 1) issues.push(`ศิลาป้าย "ดาเมจทั้งสกิล" ใส่ได้สกิลละ 1 ก้อน: ${whole.map(p => stoneName(p.st)).join(', ')}`);
+  // "ใส่สกิลเดียวกับศิลาเหล่านี้ไม่ได้: …" in the stone's conditions (e.g. Brutality × Element Shift, Second Wind × Cooldown Recovery)
+  for (const p of picks) for (const c of p.st.conditions || []) { const m = c.match(/^ใส่สกิลเดียวกับศิลาเหล่านี้ไม่ได้: (.*)/); if (!m) continue;
+    for (const n of m[1].split(/,\s*/)) { const q = picks.find(x => x !== p && x.st.thai === n.trim()); if (q && picks.indexOf(q) > picks.indexOf(p)) issues.push(`${stoneName(p.st)} ใส่คู่กับ ${stoneName(q.st)} ไม่ได้`); } }
   if (picks.some(p => p.st.id === 'pinpoint') && picks.some(p => ['fork','volley','chain','returning'].includes(p.st.id))) issues.push('ศิลาลูกเดียวแรงใส่คู่กับศิลาที่ให้ลูกเพิ่มไม่ได้');
   const ids = picks.map(p => p.st.id); if (new Set(ids).size < ids.length) issues.push('ใส่ศิลาชนิดเดียวกันซ้ำ');
   for (const p of picks) if (!fitsStone(p.st, tags)) issues.push(`${stoneName(p.st)} อาจใส่กับสกิลนี้ไม่ได้ (ต้องการ: ${reqText(p.st)})`);
@@ -305,13 +336,13 @@ const reqText = st => { const r = st.requires || {}, f = a => a.map(t => TAG_TH[
   return [r.all?.length ? f(r.all) : '', r.any?.length ? 'อย่างใดอย่างหนึ่ง: ' + r.any.map(t => TAG_TH[t] || t).join(' / ') : '', r.not?.length ? 'ไม่ใช่: ' + r.not.map(t => TAG_TH[t] || t).join(' / ') : ''].filter(Boolean).join(' · '); };
 
 /* ---------- state ---------- */
-calc.sim = Object.assign({N:1, D:30, crit:0, critDmg:150, elMult:1, myHp:100, minI:0.2, castPct:0, bonus:0, party:false, frozen:false, near:true, oneHit:false, roll:'avg', searchTier:'legendary', searchLv:1, searchVary:false, per:{}}, calc.sim || {});
+calc.sim = Object.assign({N:1, D:30, crit:0, critDmg:150, elMult:1, myHp:100, minI:0.2, castPct:0, bonus:0, party:false, frozen:false, near:true, oneHit:false, undead:false, calm:false, roll:'avg', searchTier:'legendary', searchLv:1, searchVary:false, per:{}}, calc.sim || {});
 // v2: default delay 0.5 → 0.2 s (in-game counts showed ~0.2 s or less); move players still on the old default
 if ((calc.sim.v || 1) < 2) { if (+calc.sim.minI === 0.5) calc.sim.minI = 0.2; calc.sim.v = 2; }
 const simState = id => calc.sim.per[id] ||= {lv:null, stones:[], tags:null, real:0};
 const simTags = info => new Set(simState(info.s.id).tags || [...info.guess]);
 const sockets = lv => UNLOCK.filter(u => lv >= u).length;
-const envOf = () => { const s = calc.sim; return {N:Math.max(1, +s.N || 1), D:Math.max(1, +s.D || 30), crit:+s.crit || 0, critDmg:+s.critDmg || 150, elMult:+s.elMult || 0, myHp:+s.myHp || 100, minI:Number.isFinite(+s.minI) && s.minI !== '' ? Math.max(0, +s.minI) : 0.2, castPct:Math.min(100, Math.max(0, +s.castPct || 0)), bonus:+s.bonus || 0, party:!!s.party, frozen:!!s.frozen, near:!!s.near, oneHit:!!s.oneHit, roll:s.roll}; };
+const envOf = () => { const s = calc.sim; return {N:Math.max(1, +s.N || 1), D:Math.max(1, +s.D || 30), crit:+s.crit || 0, critDmg:+s.critDmg || 150, elMult:+s.elMult || 0, myHp:+s.myHp || 100, minI:Number.isFinite(+s.minI) && s.minI !== '' ? Math.max(0, +s.minI) : 0.2, castPct:Math.min(100, Math.max(0, +s.castPct || 0)), bonus:+s.bonus || 0, party:!!s.party, frozen:!!s.frozen, near:!!s.near, oneHit:!!s.oneHit, undead:!!s.undead, calm:!!s.calm, roll:s.roll}; };
 const picksOf = (info, st) => (st.stones || []).slice(0, sockets(st.lv)).filter(x => x && stoneById.has(x.id)).map(x => ({st:stoneById.get(x.id), tier:x.tier || 'legendary', lv:x.lv || 1, val:+x.val || 0, sdmg:+x.sdmg || 0, cspd:+x.cspd || 0, cdr:+x.cdr || 0, vary:!!(x.vary && VARS.has(x.id))}));
 
 function bestCombos(info, lv, tags, env){
@@ -363,7 +394,7 @@ function simDetail(info){
       ${num('N', 'มอนในระยะ', 56, 1, ' ตัว')}${num('D', 'ตีต่อเนื่อง', 60, 1, ' วิ')}${num('minI', 'ดีเลย์ขั้นต่ำต่อการกด', 60, 0.1, ' วิ')}${info.statCast ? num('castPct', 'ร่ายเร็วขึ้น', 56, 1, ' %') : ''}</div>
     ${info.statCast ? `<p class="note" style="margin-top:-4px">"ร่ายเร็วขึ้น" = ตัวเลขในหน้าตัวละคร (รวม DEX/INT และอุปกรณ์แล้ว) ลดเฉพาะเวลาร่ายส่วนแรก ร่ายตายตัวไม่ลด → ร่ายจริง ${((info.castV * Math.max(0, 1 - Math.min(100, +S.castPct || 0) / 100)) + info.castF).toFixed(2)} วิ (ไม่รวมศิลา) · ดีเลย์ 0.2 วิมาจากการนับในเกม (Blizzard / Thunder ใส่ครบ 3 สกิลใน auto)</p>` : ''}
     <div class="cc-ctl">${num('crit', 'CRIT', 60, 1, ' %')}${num('critDmg', 'ดาเมจคริ', 64, 1, ' %')}${num('elMult', 'ตัวคูณธาตุ', 56, 0.05)}${num('bonus', 'ดาเมจสกิลนี้เพิ่ม (อาวุธ/พาสซีฟ/เจม)', 64, 1, ' %')}</div>
-    <div class="cc-ctl">${num('myHp', 'HP ตัวเอง', 56, 1, ' %')}${chk('party', 'ตีพร้อมปาร์ตี้')}${chk('frozen', 'เป้าแข็งอยู่')}${chk('near', 'เป้าอยู่ใกล้ 3 ช่อง')}${chk('oneHit', 'ตีทีเดียวตาย (เป้าเลือดเต็มทุกครั้ง)')}
+    <div class="cc-ctl">${num('myHp', 'HP ตัวเอง', 56, 1, ' %')}${chk('party', 'ตีพร้อมปาร์ตี้')}${chk('frozen', 'เป้าแข็งอยู่')}${chk('near', 'เป้าอยู่ใกล้ 3 ช่อง')}${chk('oneHit', 'ตีทีเดียวตาย (เป้าเลือดเต็มทุกครั้ง)')}${chk('undead', 'เป้าเป็นอันเดด / ปีศาจ')}${chk('calm', 'ไม่โดนตี 3 วิก่อนสกิลออก')}
       <label>ค่าศิลา <select data-sim="roll">${[['min','ต่ำสุด'],['avg','กลาง'],['max','สูงสุด']].map(([v, l]) => `<option value="${v}"${S.roll === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <div class="cc-ctl"><label>ดาเมจจริงของสกิลนี้ 1 ครั้ง (ไม่ใส่ศิลา) <input type="number" data-sim-real value="${st.real || ''}" placeholder="ไม่ใส่ก็ได้" style="width:120px"></label>
       <span class="note">ใส่แล้วจะแสดงเป็นตัวเลขดาเมจโดยประมาณ แทน % ของ ${unit}</span></div>
