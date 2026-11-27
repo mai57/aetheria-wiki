@@ -166,7 +166,7 @@ const VARIANT = {
   'divine-dice-loaded': {f:1},
   'combo-rhythm': {f:0.66, m:X => ({combo:X / 100, comboEvery:3, note:'ทุกครั้งที่ 3 ในการร่าย คริแน่นอน + ดาเมจคริ X%'})},
   'arcane-flow-tide': {f:1.3, m:X => ({tide:{x:X / 100, p:0.45, dur:10}, note:'โอกาส 45% ต่อการร่าย บัฟ 10 วิ — ครั้งแรกยังไม่ได้'})},
-  'cleave-wide': {f:0.5},
+  'cleave-wide': {f:1},   // range 5 instead of 3, same damage as the normal stone (variant text)
   'ruthless-quick': {f:0.85, m:X => ({ruthless:X / 100, ruthlessEvery:2, note:'ทุกครั้งที่ 2 ×X อื่น ๆ −5%'})},
   'concentrate-loose': {f:0.5, m:X => ({plus:X / 100, note:'ไม่ลดพื้นที่'})},
   'static-web': {f:0.66, m:(X, T, e) => ({post:X / 100 * (e.N > 1 ? Math.min(5, e.N - 1) : 0.5)})},
@@ -176,6 +176,26 @@ const VARIANT = {
   'scatter-rain-focus': {f:1.85, m:(X, T, e) => ({pre:X / 100 * 4 * (e.N > 1 ? Math.min(e.N, 2) : 0.75), note:'ตก 4 จุดวงแคบ (ถือว่าโดนเป้า 3 ใน 4 จุดถ้ามอน 1 ตัว)'})},
   'proliferation-plague': {f:0.65},
   'point-blank-close': {f:0.75, m:(X, T, e) => ({plus:e.near ? X / 100 : -0.25, note:'นับใกล้ถึง 5 ช่อง ไกลกว่านั้น −25%'})},
+  // ---- variants of stones already modelled above (added 27 Nov 2026; f = variant main value ÷ normal, from the variant's own text) ----
+  'piercing-wide': {f:1, m:(X, T, e) => ({pre:X / 100 * (e.N - 1), note:'แนวสั้นลงแต่กว้างขึ้น (พื้นที่เท่าเดิม)'})},
+  'far-shot-steady': {f:0.55, m:(X, T, e) => ({plus:e.near ? 0 : X / 100, note:e.near ? 'เป้าอยู่ใกล้ 3 ช่อง ไม่ได้ผล' : 'เป้าไกลเกิน 3 ช่อง ได้เต็มคงที่'})},
+  'epicenter-rim': {f:0.6, m:(X, T, e) => ({primary:X / 100 * Math.max(0, e.N - 1) / 2, note:'เฉพาะมอนที่ขอบวง — ถือว่าครึ่งหนึ่งของมอนตัวอื่นอยู่ขอบ (เป้าที่เล็งอยู่กลางวง)'})},
+  'bloodlust-predator': {f:0.65, m:(X, T, e) => ({plus:e.bleed || e.frozen ? X / 100 : 0, note:e.bleed || e.frozen ? 'เป้าติดสถานะ' : 'ต้องให้เป้าติดสถานะก่อน (เลือดไหล มึน แช่แข็ง ช้า พิษ) — ติ๊ก "เป้าแข็งอยู่" หรือใส่ Impale'})},
+  'overcharge-focus': {f:1, m:(X, T, e) => ({sep:(e.n + 1) / e.n * 1.05, plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100 * e.lvScale, cdMul:1 + X / 100 / e.lvScale, note:'ไม่ตีเพิ่ม แต่แต่ละครั้งแรงขึ้น (จำนวนครั้ง+1)/จำนวนครั้ง × 1.05'})},
+  'controlled-destruction-rest': {f:1, m:X => ({plus:X / 100, cdMul:1.25, note:'คูลดาวน์ +25% แทนเวลาร่าย'})},
+  'focused-channel-calm': {f:1.3, m:X => ({plus:X / 100, castMul:1.2, note:'ได้เฉพาะเมื่อไม่โดนดาเมจ 3 วิก่อนสกิลออก (ตัวจำลองถือว่าไม่โดน)'})},
+  'archmage-blood': {f:0.85, m:X => ({plus:X / 100, note:'SP ที่เพิ่มจ่ายเป็น HP'})},
+  'pinpoint-sniper': {f:1.5, m:(X, T, e) => ({plus:e.near ? X / 100 * 2 / 7 : X / 200, note:e.near ? 'เป้าใกล้ (ถือว่า 3 ช่อง) ได้ 2/7' : 'ถือว่าระยะกลาง ได้ครึ่งหนึ่ง (เต็มที่ 8 ช่อง)'})},
+  'returning-wide': {f:0.7},
+  'fan-shot-ring': {f:0.6, m:(X, T, e) => ({pre:X / 100 * Math.min(6, e.N - 1), note:'6 ลูกรอบตัว 360°'})},
+  'nova-burst-impact': {f:0.95},
+  'shockwave-arc': {f:0.9},
+  'spell-cascade-seek': {f:0.9},
+  'charged-cast-snap': {f:0.33, m:X => ({plus:X / 100, castAdd:0.5, note:'ชาร์จขั้นเดียว 0.5 วิ ไม่หลุด'})},
+  'party-combo-solo': {f:0.6, m:(X, T, e) => ({post:X / 100 * e.N, note:'นับสกิลตัวเองที่โดนเป้าใน 2 วิ (ตัวจำลองถือว่ากดทัน)'})},
+  'shatter-frost': {f:0.6, m:(X, T, e) => ({plus:e.frozen ? X / 100 : 0, note:e.frozen ? '' : 'ต้องให้เป้าแข็งหรือช้าก่อน (ติ๊ก "เป้าแข็งอยู่")'})},
+  'meteor-core-frost': {f:0.8, m:(X, T, e) => ({pre:X / 100 * e.N, note:'ระเบิดเป็นธาตุน้ำ (ไม่ได้คิดตัวคูณธาตุ) + โอกาสแข็ง'})},
+  'trap-support-alert': {f:0.85, m:X => ({plus:X / 100, note:'กับดักทำงานเมื่อศัตรูเข้าใกล้ 3 ช่อง'})},
 };
 const VARS = new Map((DATA.stones.variants?.list || []).map(v => [v.stone, v]));
 const varOf = st => VARS.get(st.id);
@@ -191,7 +211,7 @@ function simulate(info, lv, picks, env){
   const lvScale = 1;
   const effs = [], warn = [];
   const bleed = picks.some(p => p.st.id === 'impale');
-  const e0 = {...env, bleed, lvScale, skillT:info.area ? env.N : 1};
+  const e0 = {...env, bleed, lvScale, skillT:info.area ? env.N : 1, n:b.n};
   for (const p of picks) {
     const {X, text} = stoneNums(p.st, p.tier, p.lv, env.roll, p.val, p.vary);
     const f = modelFn(p.st, p.vary);
