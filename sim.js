@@ -7,6 +7,10 @@ const stoneById = new Map(STONES.map(s => [s.id, s]));
 const TIERS = ['common', 'rare', 'epic', 'legendary'];
 const UNLOCK = (DATA.stones.unlock || [{skillLevel:5}, {skillLevel:10}, {skillLevel:10}]).map(u => u.skillLevel);
 const PER_LV = DATA.stones.level?.perLevelMainPercent ?? 4, STONE_MAXLV = DATA.stones.level?.maxLevel ?? 5;
+// levels above 5 come from extending at the Rune Sage: +3% of the Lv.1 value each (fits Executioner ✦ Prey epic Lv.6 = 451, Brutality epic Lv.8 = 508.8)
+const EXT = DATA.stones.level?.extend || {}, EXT_PER = EXT.perLevelMainPercent ?? 3;
+const EXT_MAX = Math.max(STONE_MAXLV, 8, ...Object.values(EXT.maxByTier || {}));   // an epic Lv.8 was seen in game although the data says epic goes to 7
+const lvMul = l => 1 + (PER_LV * (Math.min(l, STONE_MAXLV) - 1) + EXT_PER * Math.max(0, l - STONE_MAXLV)) / 100;
 const stoneName = st => st.name || st.thai || st.id;
 const isWhole = st => (st.conditions || []).some(c => c.startsWith('ใส่ได้สกิลละ 1 ก้อน'));
 // extra hits whose stone says "ดาเมจที่ตีเพิ่มคูณศิลาเพิ่มดาเมจทั้งสกิลด้วย แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม / โบนัสบอส" (Chain, Fork, Piercing, Cleave, Meteor Shower)
@@ -63,7 +67,7 @@ function stoneNums(st, tier, lv, roll, val, vary){
   const text = vt ? vt.text : t.text, f = v ? VARIANT[v.id]?.f ?? 1 : 1;
   if (val > 0) return {X:val, raw:val, text, real:true};
   const [a, b] = t.main, base = (roll === 'min' ? a : roll === 'max' ? b : (a + b) / 2) * f;
-  return {X: base * (1 + PER_LV * (lv - 1) / 100), raw: base, text};
+  return {X: base * lvMul(lv), raw: base, text};
 }
 
 /* Each modelled stone returns how it changes one cast. Units:
@@ -246,7 +250,7 @@ function simulate(info, lv, picks, env){
   for (const p of picks) {
     const {X, text} = stoneNums(p.st, p.tier, p.lv, env.roll, p.val, p.vary);
     const f = modelFn(p.st, p.vary);
-    effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:1 + PER_LV * (p.lv - 1) / 100}) : null});
+    effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:lvMul(p.lv)}) : null});
   }
   const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, wplus:0, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, pen:0, elHalf:false, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
   for (const {eff} of effs) if (eff) {
@@ -416,7 +420,7 @@ function simDetail(info){
     ${k ? Array.from({length:k}, (_, i) => { const x = (st.stones || [])[i] || {}; return `<div class="cc-ctl"><b>ช่อง ${i + 1}</b>
       <select data-sim-stone="${i}" style="flex:1;min-width:200px">${stoneOpt(x.id)}</select>
       <select data-sim-tier="${i}">${TIERS.map(t => `<option value="${t}"${(x.tier || 'legendary') === t ? ' selected' : ''}>${RARITY[t]}</option>`).join('')}</select>
-      <label>เลเวล <select data-sim-slv="${i}">${Array.from({length:STONE_MAXLV}, (_, j) => `<option${(x.lv || 1) === j + 1 ? ' selected' : ''}>${j + 1}</option>`).join('')}</select></label>
+      <label>เลเวล <select data-sim-slv="${i}">${Array.from({length:EXT_MAX}, (_, j) => `<option${(x.lv || 1) === j + 1 ? ' selected' : ''}>${j + 1}</option>`).join('')}</select></label>
       ${x.id && VARS.has(x.id) ? `<label title="${esc(VARS.get(x.id).effect)}"><input type="checkbox" data-sim-vary="${i}"${x.vary ? ' checked' : ''}> ✦ แปรผัน (${esc(VARS.get(x.id).thai)})</label>` : ''}
       <label title="ดูได้จาก tooltip ศิลาในเกม หัวข้อ 'เลเวลศิลา' → ค่าหลัก — ใส่แล้วใช้แทนค่าตามระดับ/เลเวล (รวมตีบวกแล้ว)">ค่าหลัก <input type="number" step="any" data-sim-sval="${i}" value="${x.val || ''}" placeholder="—" style="width:70px"></label></div>
       ${x.id ? `<div class="cc-ctl" style="margin-top:-4px;padding-left:52px"><span class="note">บรรทัดเสริมใน tooltip:</span>
