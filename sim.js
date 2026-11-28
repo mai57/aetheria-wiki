@@ -9,6 +9,8 @@ const UNLOCK = (DATA.stones.unlock || [{skillLevel:5}, {skillLevel:10}, {skillLe
 const PER_LV = DATA.stones.level?.perLevelMainPercent ?? 4, STONE_MAXLV = DATA.stones.level?.maxLevel ?? 5;
 const stoneName = st => st.name || st.thai || st.id;
 const isWhole = st => (st.conditions || []).some(c => c.startsWith('ใส่ได้สกิลละ 1 ก้อน'));
+// extra hits whose stone says "ดาเมจที่ตีเพิ่มคูณศิลาเพิ่มดาเมจทั้งสกิลด้วย แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม / โบนัสบอส" (Chain, Fork, Piercing, Cleave, Meteor Shower)
+const extraTimesWhole = st => (st.conditions || []).some(c => c.startsWith('ดาเมจที่ตีเพิ่มคูณศิลา'));
 const rng = (re, t, d) => { const m = (t || '').match(re); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : d; };
 const SIM_TAGS = ['attack','physical','spell','melee','projectile','area','multihit','casttime','elemental','endow','fire','water','wind','earth','holy','poison','dark','trap','movement','stealth','longcd'];
 const TAG_TH = {attack:'โจมตี', physical:'กายภาพ', spell:'เวท', melee:'ประชิด', projectile:'ยิง/กระสุน', area:'วง/พื้นที่', multihit:'ตีหลายครั้ง', casttime:'มีเวลาร่าย', elemental:'มีธาตุ', endow:'เคลือบธาตุ', fire:'ไฟ', water:'น้ำ', wind:'ลม', earth:'ดิน', holy:'ศักดิ์สิทธิ์', poison:'พิษ', dark:'มืด', trap:'กับดัก', movement:'เคลื่อนที่', stealth:'ซ่อนตัว', longcd:'คูลยาว'};
@@ -153,7 +155,8 @@ const VARIANT = {
   'chain-split': {f:1, m:(X, T, e) => ({pre:X / 100 * Math.min(rng(/พร้อมกัน (\d+) ตัว/, T, 2), e.N - 1)})},
   'jackpot-steady': {f:0.5},
   'cooldown-recovery-rapid': {f:2},
-  'meteor-heavy': {f:2.2, m:(X, T, e) => ({pre:X / 100 * Math.min(2 * e.N, 3), cdMul:1.2, note:'ดาวตกยักษ์ 3 ลูก'})},
+  // big meteors hit 2 cells around: monsters in the pack are taken to get their max 2 each
+  'meteor-heavy': {f:2.2, m:(X, T, e) => ({pre:X / 100 * 2 * e.N, cdMul:1.2, note:'ดาวตกยักษ์ 3 ลูก รัศมี 2 ช่อง: ถือว่ามอนในกลุ่มโดนครบตัวละ 2 ลูก'})},
   'blade-wide': {f:1, m:(X, T, e) => ({preTime:{dur:3, every:0.5, per:X / 100 * e.N}, note:'หมุน 3 วิ รัศมีกว้างขึ้น'})},
   // Tamed: 60% of the normal value, but the skill keeps its weapon / endow element
   'brutality-tamed': {f:0.6, m:X => ({sep:1 + X / 100, note:'คูณแยก และยังได้ธาตุจากอาวุธ / เอ็นโดว'})},
@@ -241,11 +244,14 @@ function simulate(info, lv, picks, env){
     const f = modelFn(p.st, p.vary);
     effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:1 + PER_LV * (p.lv - 1) / 100}) : null});
   }
-  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, pen:0, elHalf:false, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
+  const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, wplus:0, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, pen:0, elHalf:false, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
   for (const {eff} of effs) if (eff) {
     if (eff.repeat) { agg.repeat = eff.repeat; agg.repeatX = eff.repeatX; }
     for (const k of ['plus','hitsAdd','castAdd','primary','trauma','combo','ruthless','arcane','hex','critAdd','critDmgAdd','pen']) if (eff[k]) agg[k] += eff[k];
     if (eff.elHalf) agg.elHalf = true;
+  }
+  for (const {p, eff} of effs) if (eff && eff.plus && isWhole(p.st)) agg.wplus += eff.plus;
+  for (const {eff} of effs) if (eff) {
     for (const k of ['sep','castMul','delayMul','directMul','jackpot']) if (eff[k]) agg[k] *= eff[k];
     // cooldown changes add up (in-game counts: Cooldown Recovery ✦ −29% + a −4% line ≈ −33%)
     if (eff.cdMul) agg.cdAdd += eff.cdMul - 1;
@@ -277,16 +283,17 @@ function simulate(info, lv, picks, env){
     if (t - lastHit > agg.traumaReset) stacks = 0;
     // every hit of the cast in order: the normal round, then any repeat rounds (Multistrike);
     // each hit can add a Trauma stack, count toward Combo's 5th hit and Ruthless' 3rd hit
-    let hs = 0, k = 0;
+    let hs = 0, hsW = 0, k = 0;
     // one-hit kills: the first round kills, so Multistrike's later rounds have nothing left to hit
     const rounds = env.oneHit ? 1 : agg.repeat || 1, w = agg.repeat ? agg.repeatX : 1;
     for (let round = 0; round < rounds; round++) {
       for (let j = 1; j <= n; j++) {
         k++;
         let m = (agg.combo && k % agg.comboEvery === 0) ? cmul + agg.combo : cf;
-        if (agg.trauma) { m *= 1 + stacks * agg.trauma; stacks = Math.min(agg.traumaMax, stacks + 1); }
+        let tm = 1;
+        if (agg.trauma) { tm = 1 + stacks * agg.trauma; stacks = Math.min(agg.traumaMax, stacks + 1); }
         if (agg.ruthless) { dmgCount++; m *= dmgCount % agg.ruthlessEvery === 0 ? agg.ruthless : 0.95; }
-        hs += m * w;
+        hs += m * tm * w; hsW += m * w;
       }
     }
     lastHit = t;
@@ -303,7 +310,8 @@ function simulate(info, lv, picks, env){
       if (eff.post) add(key, base * hs * agg.sep * agg.jackpot * hx * eff.post);
       // support +P% from the tooltip rule: once per cast on the skill's own hits (with crit), outside whole-skill stones, Trauma, Combo and Multistrike rounds
       if (eff.out) add(key, pct * E * eff.out * n * cf * agg.directMul * hx * skillT);
-      if (eff.pre) add(key, B0 * eff.pre * hx);
+      // extra hits that the whole-skill stone multiplies (rounds, Combo, Ruthless, its +% / ×) but not Trauma, Arcane Flow, support +% or boss bonus
+      if (eff.pre) add(key, B0 * eff.pre * hx * (extraTimesWhole(p.st) ? hsW / (b.n * cf) * Math.max(0, (agg.set != null ? agg.set : 1) + agg.wplus) * agg.sep * agg.directMul * agg.jackpot : 1));
       // onCast: comes out only when the skill is pressed and it is off its own cooldown → once every ceil(every / cycle) presses
       if (eff.preTime) add(key, B0 * eff.preTime.per * (eff.preTime.onCast ? 1 / Math.max(1, Math.ceil(eff.preTime.every / cycle - 1e-9)) : Math.min(eff.preTime.dur, cycle) / eff.preTime.every) * hx);
       if (eff.dot) add(key, B0 * eff.dot.pct * Math.min(eff.dot.sec, cycle) * skillT * hx);
@@ -417,7 +425,7 @@ function simDetail(info){
       <label>เลเวลศิลา <select data-sim="searchLv">${Array.from({length:STONE_MAXLV}, (_, j) => `<option${+S.searchLv === j + 1 ? ' selected' : ''}>${j + 1}</option>`).join('')}</select></label>
       ${chk('searchVary', '✦ รวมศิลาแปรผันด้วย')}</div>
       <div id="sim-best"></div></section>
-    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ·
+    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ยกเว้น Chain / Fork / Piercing / Cleave / Meteor Shower ที่คูณศิลาทั้งสกิลด้วย (แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม) ·
     เลเวลศิลาเพิ่มค่าหลัก ${PER_LV}% ต่อเลเวล · ส่วนลด/เพิ่มคูลดาวน์ทุกแหล่งบวกกัน (ตรงกับที่นับในเกม) · ไม่นับ DEF ของมอน ความเร็วโจมตี และการ์ด</p>`;
   return h;
 }
