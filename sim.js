@@ -10,6 +10,10 @@ const PER_LV = DATA.stones.level?.perLevelMainPercent ?? 4, STONE_MAXLV = DATA.s
 const stoneName = st => st.name || st.thai || st.id;
 const isWhole = st => (st.conditions || []).some(c => c.startsWith('ใส่ได้สกิลละ 1 ก้อน'));
 // extra hits whose stone says "ดาเมจที่ตีเพิ่มคูณศิลาเพิ่มดาเมจทั้งสกิลด้วย แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม / โบนัสบอส" (Chain, Fork, Piercing, Cleave, Meteor Shower)
+// re-casts by the statue / shadow / Echo / Unleash: stones whose condition says they also work "การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ด้วย"
+// (Meteor Shower, Chain, Cleave…) add their extra hits to every re-cast too, from the re-cast's own damage (no whole-skill stone on re-casts)
+const RECAST = new Set(['mirage', 'spell-totem', 'unleash', 'spell-echo']);
+const onRecast = st => !RECAST.has(st.id) && (st.conditions || []).some(c => c.includes('การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ด้วย'));
 const extraTimesWhole = st => (st.conditions || []).some(c => c.startsWith('ดาเมจที่ตีเพิ่มคูณศิลา'));
 const rng = (re, t, d) => { const m = (t || '').match(re); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : d; };
 const SIM_TAGS = ['attack','physical','spell','melee','projectile','area','multihit','casttime','elemental','endow','fire','water','wind','earth','holy','poison','dark','trap','movement','stealth','longcd'];
@@ -260,6 +264,7 @@ function simulate(info, lv, picks, env){
     if (eff.neutral) agg.neutral = true;
     for (const k of ['traumaMax','traumaReset','comboEvery','ruthlessEvery','tide']) if (eff[k]) agg[k] = eff[k];
   }
+  const recastMul = 1 + effs.reduce((a, {p, eff}) => a + (eff && eff.pre && onRecast(p.st) ? eff.pre : 0), 0) / e0.skillT;
   // Penetration lowers only a resist penalty (multiplier below 1); Element Shift Split puts half the damage on the new element
   let E = agg.neutral ? 1 : env.elMult < 1 ? 1 - (1 - env.elMult) * (1 - Math.min(1, agg.pen)) : env.elMult;
   if (agg.elHalf && !agg.neutral) E = (E + 1) / 2;
@@ -306,14 +311,14 @@ function simulate(info, lv, picks, env){
     add('skill', direct * skillT + direct * agg.primary);
     for (const {p, eff} of effs) {
       if (!eff) continue;
-      const key = p.st.id;
+      const key = p.st.id, rc = RECAST.has(key) ? recastMul : 1;
       if (eff.post) add(key, base * hs * agg.sep * agg.jackpot * hx * eff.post);
       // support +P% from the tooltip rule: once per cast on the skill's own hits (with crit), outside whole-skill stones, Trauma, Combo and Multistrike rounds
       if (eff.out) add(key, pct * E * eff.out * n * cf * agg.directMul * hx * skillT);
       // extra hits that the whole-skill stone multiplies (rounds, Combo, Ruthless, its +% / ×) but not Trauma, Arcane Flow, support +% or boss bonus
-      if (eff.pre) add(key, B0 * eff.pre * hx * (extraTimesWhole(p.st) ? hsW / (b.n * cf) * Math.max(0, (agg.set != null ? agg.set : 1) + agg.wplus) * agg.sep * agg.directMul * agg.jackpot : 1));
+      if (eff.pre) add(key, B0 * eff.pre * hx * rc * (extraTimesWhole(p.st) ? hsW / (b.n * cf) * Math.max(0, (agg.set != null ? agg.set : 1) + agg.wplus) * agg.sep * agg.directMul * agg.jackpot : 1));
       // onCast: comes out only when the skill is pressed and it is off its own cooldown → once every ceil(every / cycle) presses
-      if (eff.preTime) add(key, B0 * eff.preTime.per * (eff.preTime.onCast ? 1 / Math.max(1, Math.ceil(eff.preTime.every / cycle - 1e-9)) : Math.min(eff.preTime.dur, cycle) / eff.preTime.every) * hx);
+      if (eff.preTime) add(key, B0 * eff.preTime.per * rc * (eff.preTime.onCast ? 1 / Math.max(1, Math.ceil(eff.preTime.every / cycle - 1e-9)) : Math.min(eff.preTime.dur, cycle) / eff.preTime.every) * hx);
       if (eff.dot) add(key, B0 * eff.dot.pct * Math.min(eff.dot.sec, cycle) * skillT * hx);
     }
     t += cycle;
@@ -425,7 +430,7 @@ function simDetail(info){
       <label>เลเวลศิลา <select data-sim="searchLv">${Array.from({length:STONE_MAXLV}, (_, j) => `<option${+S.searchLv === j + 1 ? ' selected' : ''}>${j + 1}</option>`).join('')}</select></label>
       ${chk('searchVary', '✦ รวมศิลาแปรผันด้วย')}</div>
       <div id="sim-best"></div></section>
-    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ยกเว้น Chain / Fork / Piercing / Cleave / Meteor Shower ที่คูณศิลาทั้งสกิลด้วย (แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม) ·
+    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ยกเว้น Chain / Fork / Piercing / Cleave / Meteor Shower ที่คูณศิลาทั้งสกิลด้วย (แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม) · การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ได้ศิลาตีเพิ่มที่เขียนว่าใช้กับการร่ายซ้ำด้วย (เช่น Meteor Shower) แต่ไม่ได้ศิลาทั้งสกิล ·
     เลเวลศิลาเพิ่มค่าหลัก ${PER_LV}% ต่อเลเวล · ส่วนลด/เพิ่มคูลดาวน์ทุกแหล่งบวกกัน (ตรงกับที่นับในเกม) · ไม่นับ DEF ของมอน ความเร็วโจมตี และการ์ด</p>`;
   return h;
 }
