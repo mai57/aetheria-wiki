@@ -16,6 +16,7 @@ const isWhole = st => (st.conditions || []).some(c => c.startsWith('ใส่ไ
 // extra hits whose stone says "ดาเมจที่ตีเพิ่มคูณศิลาเพิ่มดาเมจทั้งสกิลด้วย แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม / โบนัสบอส" (Chain, Fork, Piercing, Cleave, Meteor Shower)
 // re-casts by the statue / shadow / Echo / Unleash: stones whose condition says they also work "การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ด้วย"
 // (Meteor Shower, Chain, Cleave…) add their extra hits to every re-cast too, from the re-cast's own damage (no whole-skill stone on re-casts)
+// — unless the re-cast stone says it is a bare skill ("…เป็นสกิลเปล่า ไม่นับศิลาดาเมจอื่น", all of them since the 29 Nov 2026 patch)
 const RECAST = new Set(['mirage', 'spell-totem', 'unleash', 'spell-echo']);
 const onRecast = st => !RECAST.has(st.id) && (st.conditions || []).some(c => c.includes('การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ด้วย'));
 const extraTimesWhole = st => (st.conditions || []).some(c => c.startsWith('ดาเมจที่ตีเพิ่มคูณศิลา'));
@@ -167,7 +168,9 @@ const VARIANT = {
   'meteor-heavy': {f:2.2, m:(X, T, e) => ({pre:X / 100 * 2 * e.N, cdMul:1.2, note:'ดาวตกยักษ์ 3 ลูก รัศมี 2 ช่อง: ถือว่ามอนในกลุ่มโดนครบตัวละ 2 ลูก'})},
   'blade-wide': {f:1, m:(X, T, e) => ({preTime:{dur:3, every:0.5, per:X / 100 * e.N}, note:'หมุน 3 วิ รัศมีกว้างขึ้น'})},
   // Tamed: 60% of the normal value, but the skill keeps its weapon / endow element
-  'brutality-tamed': {f:0.6, m:X => ({sep:1 + X / 100, note:'คูณแยก และยังได้ธาตุจากอาวุธ / เอ็นโดว'})},
+  // 29 Nov 2026 patch: full value on neutral hits, 60% (and keeps the element) on elemental hits; may go with Element Shift
+  'brutality-tamed': {f:1, m:(X, T, e) => { const neu = e.skillEl === 'neutral' && e.elMult === 1;
+    return {sep:1 + X / 100 * (neu ? 1 : 0.6), note:neu ? 'ตีไร้ธาตุ: ได้ค่าเต็ม (สกิลไร้ธาตุและตัวคูณธาตุ 1 = ถือว่าไม่มีเอ็นโดว)' : 'ตีมีธาตุ: ได้ 60% และยังได้ธาตุนั้น'}; }},
   'berserk-calm': {f:1, m:(X, T, e) => ({plus:X / 100 * Math.min(1, Math.max(0, (e.myHp - 50) / 40)), note:'เต็มค่าที่ HP 90% ขึ้นไป หมดที่ 50%'})},
   'executioner-prey': {f:1, m:(X, T, e) => { const third = rng(/ดาเมจ \+(\d+)(?:-(\d+))?% กับทุกเป้า/, T, X / 3), above = rng(/มากกว่า (\d+)%/, T, 70);
     if (e.oneHit) return {plus:X / 100, note:`ตีทีเดียวตาย: เป้าเลือดเต็ม (มากกว่า ${above}%) ได้เต็มทุกครั้ง`};
@@ -190,7 +193,7 @@ const VARIANT = {
   'fire-dragon-blaze': {f:0.7, m:(X, T, e) => ({set:X / 100, post:0.9 * e.N, note:'หัวมังกร X% + ไฟลุก 15% × 6 วิ ทุกตัวในวง'})},
   'divine-dice-loaded': {f:1},
   'combo-rhythm': {f:0.66, m:X => ({combo:X / 100, comboEvery:3, note:'ทุกครั้งที่ 3 ในการร่าย คริแน่นอน + ดาเมจคริ X%'})},
-  'arcane-flow-tide': {f:1.3, m:X => ({tide:{x:X / 100, p:0.45, dur:10}, note:'โอกาส 45% ต่อการร่าย บัฟ 10 วิ — ครั้งแรกยังไม่ได้'})},
+  'arcane-flow-tide': {f:1.3, m:(X, T) => { const p = rng(/โอกาส (\d+)%/, T, 70); return {tide:{x:X / 100, p:p / 100, dur:10, out:/ไม่คูณกับศิลาอื่น/.test(T)}, note:`โอกาส ${p}% ต่อการร่าย บัฟ 10 วิ — ครั้งแรกยังไม่ได้`}; }},
   'cleave-wide': {f:1},   // range 5 instead of 3, same damage as the normal stone (variant text)
   'ruthless-quick': {f:0.85, m:X => ({ruthless:X / 100, ruthlessEvery:2, note:'ทุกครั้งที่ 2 ×X อื่น ๆ −5%'})},
   'concentrate-loose': {f:0.5, m:X => ({plus:X / 100, note:'ไม่ลดพื้นที่'})},
@@ -223,7 +226,7 @@ const VARIANT = {
   'trap-support-alert': {f:0.85, m:X => ({plus:X / 100, note:'กับดักทำงานเมื่อศัตรูเข้าใกล้ 3 ช่อง'})},
   'second-wind-reset': {f:1, m:(X, T) => ({cdCut:rng(/โอกาส (\d+)(?:-(\d+))?%/, T, 30) / 100, plus:rng(/ดาเมจสกิลนี้ \+(\d+)%/, T, 0) / 100, note:'โอกาสรีเซ็ตสูงขึ้น ดาเมจเพิ่มครึ่งเดียว'})},
   'spread-vast': {f:1, m:() => ({plus:-0.2, note:'พื้นที่ +2 ช่อง แต่ดาเมจ −20% — ปรับ "มอนในระยะ" เอง'})},
-  'detonate-chain': {f:0.65},
+  'detonate-chain': {f:0.9},   // 29 Nov 2026 patch: 90% (was 65%), radius 7, chains 3 times when the blast kills (chains not counted)
   'unleash-quick': {f:0.9, m:(X, T, e) => ({preTime:{dur:1.5, every:1.5, per:X / 100 * e.skillT}, note:'ผนึกทุก 1.5 วิ เต็ม 1 ดวง'})},
   'landing-blast-twin': {f:0.65, m:(X, T, e) => ({pre:2 * X / 100 * e.N, note:'ระเบิดทั้งจุดออกตัวและจุดลง (ถือว่าโดนทุกตัวทั้ง 2 จุด)'})},
   'cluster-trap-swarm': {f:1, m:(X, T) => ({directMul:3 * (1 - rng(/ดาเมจกับดัก -(\d+)%/, T, 47) / 100), note:'ถือว่ากับดักทั้ง 3 อันโดน'})},
@@ -246,11 +249,11 @@ function simulate(info, lv, picks, env){
   const lvScale = 1;
   const effs = [], warn = [];
   const bleed = picks.some(p => p.st.id === 'impale');
-  const e0 = {...env, bleed, lvScale, skillT:info.area ? env.N : 1, n:b.n};
+  const e0 = {...env, bleed, lvScale, skillT:info.area ? env.N : 1, n:b.n, skillEl:info.el};
   for (const p of picks) {
     const {X, text} = stoneNums(p.st, p.tier, p.lv, env.roll, p.val, p.vary);
     const f = modelFn(p.st, p.vary);
-    effs.push({p, X, eff:f ? f(X, text, {...e0, lvScale:lvMul(p.lv)}) : null});
+    effs.push({p, X, text, eff:f ? f(X, text, {...e0, lvScale:lvMul(p.lv)}) : null});
   }
   const agg = {plus:0, set:null, sep:1, cdAdd:0, castMul:1, castAdd:0, delayMul:1, hitsAdd:0, directMul:1, jackpot:1, wplus:0, primary:0, neutral:false, trauma:0, combo:0, ruthless:0, arcane:0, hex:0, pen:0, elHalf:false, critAdd:0, critDmgAdd:0, repeat:0, repeatX:0, traumaMax:10, traumaReset:4, comboEvery:5, ruthlessEvery:3, tide:null};
   for (const {eff} of effs) if (eff) {
@@ -308,14 +311,17 @@ function simulate(info, lv, picks, env){
     lastHit = t;
     // Arcane Flow tide variant: buff is up if any earlier cast inside its 10 s window rolled the 45%
     const tideN = agg.tide ? Math.min(casts - 1, Math.floor(agg.tide.dur / cycle + 1e-9)) : 0;
-    const arc = (agg.arcane && casts > 1 && cycle <= 5 ? agg.arcane : 0) + (agg.tide ? agg.tide.x * (1 - Math.pow(1 - agg.tide.p, tideN)) : 0);
+    const tideX = agg.tide ? agg.tide.x * (1 - Math.pow(1 - agg.tide.p, tideN)) : 0;
+    const arc = (agg.arcane && casts > 1 && cycle <= 5 ? agg.arcane : 0) + (agg.tide && !agg.tide.out ? tideX : 0);
+    // tide buff that is "บวกจากดาเมจก่อนศิลา ไม่คูณกับศิลาอื่น": added outside like a support's +P%
+    if (agg.tide?.out && tideX) add('arcane-flow', pct * E * tideX * n * cf * agg.directMul * hexOn() * skillT);
     const wMul = agg.set != null ? agg.set + agg.plus + arc : 1 + agg.plus + arc;
     const hx = hexOn();
     const direct = base * hs * Math.max(0, wMul) * agg.sep * agg.directMul * agg.jackpot * hx;
     add('skill', direct * skillT + direct * agg.primary);
-    for (const {p, eff} of effs) {
+    for (const {p, eff, text} of effs) {
       if (!eff) continue;
-      const key = p.st.id, rc = RECAST.has(key) ? recastMul : 1;
+      const key = p.st.id, rc = RECAST.has(key) && !/ไม่นับศิลาดาเมจอื่น/.test(text || '') ? recastMul : 1;
       if (eff.post) add(key, base * hs * agg.sep * agg.jackpot * hx * eff.post);
       // support +P% from the tooltip rule: once per cast on the skill's own hits (with crit), outside whole-skill stones, Trauma, Combo and Multistrike rounds
       if (eff.out) add(key, pct * E * eff.out * n * cf * agg.directMul * hx * skillT);
@@ -337,13 +343,15 @@ function simulate(info, lv, picks, env){
   }
   return {total, dps:total / env.D, casts, cycle, src, effs, B0, base, cf, n, warn};
 }
+// a variant whose text lifts the pair rule (Brutality ✦ Tamed: "ใส่คู่ศิลาเปลี่ยนธาตุได้")
+const pairOk = x => x.vary && /ใส่คู่ศิลาเปลี่ยนธาตุได้/.test(varOf(x.st)?.tiers?.[0]?.text || '');
 function checkPicks(info, tags, picks){
   const issues = [];
   const whole = picks.filter(p => isWhole(p.st));
   if (whole.length > 1) issues.push(`ศิลาป้าย "ดาเมจทั้งสกิล" ใส่ได้สกิลละ 1 ก้อน: ${whole.map(p => stoneName(p.st)).join(', ')}`);
   // "ใส่สกิลเดียวกับศิลาเหล่านี้ไม่ได้: …" in the stone's conditions (e.g. Brutality × Element Shift, Second Wind × Cooldown Recovery)
   for (const p of picks) for (const c of p.st.conditions || []) { const m = c.match(/^ใส่สกิลเดียวกับศิลาเหล่านี้ไม่ได้: (.*)/); if (!m) continue;
-    for (const n of m[1].split(/,\s*/)) { const q = picks.find(x => x !== p && x.st.thai === n.trim()); if (q && picks.indexOf(q) > picks.indexOf(p)) issues.push(`${stoneName(p.st)} ใส่คู่กับ ${stoneName(q.st)} ไม่ได้`); } }
+    for (const n of m[1].split(/,\s*/)) { const q = picks.find(x => x !== p && x.st.thai === n.trim()); if (q && picks.indexOf(q) > picks.indexOf(p) && !pairOk(p) && !pairOk(q)) issues.push(`${stoneName(p.st)} ใส่คู่กับ ${stoneName(q.st)} ไม่ได้`); } }
   if (picks.some(p => p.st.id === 'pinpoint') && picks.some(p => ['fork','volley','chain','returning'].includes(p.st.id))) issues.push('ศิลาลูกเดียวแรงใส่คู่กับศิลาที่ให้ลูกเพิ่มไม่ได้');
   const ids = picks.map(p => p.st.id); if (new Set(ids).size < ids.length) issues.push('ใส่ศิลาชนิดเดียวกันซ้ำ');
   for (const p of picks) if (!fitsStone(p.st, tags)) issues.push(`${stoneName(p.st)} อาจใส่กับสกิลนี้ไม่ได้ (ต้องการ: ${reqText(p.st)})`);
@@ -434,7 +442,7 @@ function simDetail(info){
       <label>เลเวลศิลา <select data-sim="searchLv">${Array.from({length:STONE_MAXLV}, (_, j) => `<option${+S.searchLv === j + 1 ? ' selected' : ''}>${j + 1}</option>`).join('')}</select></label>
       ${chk('searchVary', '✦ รวมศิลาแปรผันด้วย')}</div>
       <div id="sim-best"></div></section>
-    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ยกเว้น Chain / Fork / Piercing / Cleave / Meteor Shower ที่คูณศิลาทั้งสกิลด้วย (แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม) · การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ได้ศิลาตีเพิ่มที่เขียนว่าใช้กับการร่ายซ้ำด้วย (เช่น Meteor Shower) แต่ไม่ได้ศิลาทั้งสกิล ·
+    <p class="note">สูตรเป็นการประมาณ: ไม่รู้สูตรดาเมจจริงของเกม (ATK → ดาเมจ, DEF) จึงแสดงเป็น % ของ ${unit} · ศิลาป้าย "ดาเมจทั้งสกิล" (◆) ใส่ได้ก้อนเดียว · ศิลาที่ตีเพิ่ม/เลือดไหลคิดจากดาเมจก่อนศิลาตามที่เกมเขียนไว้ ยกเว้น Chain / Fork / Piercing / Cleave / Meteor Shower ที่คูณศิลาทั้งสกิลด้วย (แต่ไม่ได้ + จาก Trauma / Arcane Flow / ศิลาเสริม) · การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash เป็นสกิลเปล่า ไม่นับศิลาดาเมจอื่น (แพตช์ 29 พ.ย. 2026) ·
     เลเวลศิลาเพิ่มค่าหลัก ${PER_LV}% ต่อเลเวล · ส่วนลด/เพิ่มคูลดาวน์ทุกแหล่งบวกกัน (ตรงกับที่นับในเกม) · ไม่นับ DEF ของมอน ความเร็วโจมตี และการ์ด</p>`;
   return h;
 }
