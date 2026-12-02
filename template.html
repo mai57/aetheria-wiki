@@ -253,6 +253,9 @@ const rangeTag = m => { const r = rangeOf(m), sn = r.sk.map(s => `${s.name} ${s.
   return r.far ? `<span class="tag far" title="ตีปกติได้ไกล ${m.attackRangeTiles} ช่อง${sn ? ' · สกิล: ' + esc(sn) : ''}">🏹 ตีไกล ${m.attackRangeTiles} ช่อง</span>`
     : r.sk.length ? `<span class="tag farsk" title="ตีปกติระยะประชิด แต่สกิลถึง: ${esc(sn)}">↗ สกิลไกล ${r.skMax} ช่อง</span>` : ''; };
 const rangeIcon = m => { const r = rangeOf(m); return r.far ? `<span title="ตีไกล ${m.attackRangeTiles} ช่อง">🏹</span> ` : ''; };
+// continent pressure: every map of a deeper continent debuffs the player (read from the in-game buff tooltip, 2 Dec 2026)
+const PRESSURE = {3: ['ATK −10%', 'MATK −10%', 'สเตตัสทุกตัว −5 (ไม่ต่ำกว่า 1)', 'ลดความเสียหายที่ได้รับ −5%', 'อัตราบล็อก −5%', 'ความเร็วเคลื่อนที่ −5%']};
+const continentOf = id => +(/^w(\d+)_/.exec(id || '') || [])[1] || 0;
 const mapLink = id => { const m = mapById.get(id); return m ? `<a href="#maps/${m.id}">${m.star ? '★ ' : ''}${esc(m.name)}</a>` : esc(mapName.get(id) || id); };
 
 /* ---------- shared detail blocks ---------- */
@@ -567,7 +570,7 @@ function defSection(){
     <div id="cd-out1"></div>
     <p class="note" style="margin-top:10px">"ทนได้นานขึ้น" = Max HP ที่เพิ่ม ÷ ดาเมจที่รับ เทียบกับไม่ใส่การ์ด · ถ่วงน้ำหนักตาม ATK ของมอนแต่ละตัว (ไม่นับบอส) ·
     ใช้ระยะโจมตี 4 ช่องขึ้นไปเป็น "ระยะไกล" · ลดดาเมจ % ของการ์ดบวกรวมกับค่าที่มีอยู่แล้ว ต่างประเภทคูณกัน (แบบ RO — ยังไม่ยืนยันกับเกมนี้) ·
-    ลดดาเมจที่ได้รับ (ค่ารวม) มีเพดาน ${DR_CAP}% — ถ้าในหน้าตัวละครขึ้น ${DR_CAP}% แล้ว การ์ดลดดาเมจจะไม่ช่วยเลย ส่วนลดดาเมจประชิด / ระยะไกล / เวท / ธาตุ / เผ่า / ขนาดยังไม่รู้ว่าโดนเพดานเดียวกันไหม (คิดแยก) · ไม่รวม DEF / MDEF / FLEE / บล็อก / VIT · ปุ่ม ✕ ใช้รายการเดียวกับตัวคำนวณการ์ดอาวุธ</p></section>`;
+    ลดดาเมจที่ได้รับ (ค่ารวม) มีเพดาน ${DR_CAP}% — ถ้าในหน้าตัวละครขึ้น ${DR_CAP}% แล้ว การ์ดลดดาเมจจะไม่ช่วยเลย ส่วนลดดาเมจประชิด / ระยะไกล / เวท / ธาตุ / เผ่า / ขนาดยังไม่รู้ว่าโดนเพดานเดียวกันไหม (คิดแยก) · บล็อกมีเพดาน 50% (ไม่ได้คิดในตารางนี้) · ใส่ค่าลดดาเมจตามที่เห็นในหน้าตัวละครตอนอยู่ในแผนที่นั้น (แผนที่ทวีป 3 มีดีบัฟลดดาเมจ −5%) · ไม่รวม DEF / MDEF / FLEE / VIT · ปุ่ม ✕ ใช้รายการเดียวกับตัวคำนวณการ์ดอาวุธ</p></section>`;
 }
 
 function itemDetail(i){
@@ -760,7 +763,7 @@ const CATS = {
         <div class="sub">#${m.id} · Lv.${m.level}</div>
         <div class="tags">${elTag(m.element, m.elementLevel)}<span class="tag">เผ่า ${esc(RACE[m.race]||m.race)}</span><span class="tag">ขนาด ${esc(SIZE[m.size]||m.size)}</span>
         ${m.star ? `<span class="tag star">★ มอนดาว</span>` : ''}${m.boss ? `<span class="tag star">บอส</span>` : ''}${rangeTag(m)}</div></div></div>`;
-      if (m.star) h += `<section><h2>★ มอนดาว</h2><p>เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
+      if (m.star) h += `<section><h2>★ มอนดาว${m.star.stars ? ` ${m.star.stars} ดาว` : ''}</h2><p>${m.star.skillPercent && m.star.skillPercent !== 100 ? `สกิลแรง ${m.star.skillPercent}% · ` : ''}เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
       h += weaknessTable(m);
       const st = m.stats || {};
       h += `<section><h2>ค่าสถานะ</h2><div class="kv">
@@ -795,8 +798,12 @@ const CATS = {
     detail: mp => {
       let h = `<div class="dh"><div><h1>${mp.star ? '★ ' : ''}${esc(mp.name)}</h1>
         <div class="sub">มอนเลเวล ${mp.min === mp.max ? mp.min : `${mp.min}–${mp.max}`} · ${mp.list.length} ชนิด</div>
-        <div class="tags">${mp.star ? `<span class="tag star">★ แผนที่ดาว</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}</div></div></div>`;
-      if (mp.star) h += `<section><p>แผนที่มีดาว: มอนทั่วไปเป็นมอนดาว เลือดมากขึ้นและลดดาเมจที่ได้รับ บอสไม่เปลี่ยน</p></section>`;
+        <div class="tags">${mp.star ? `<span class="tag star">★ แผนที่ดาว</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
+      if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
+        h += `<section><p>แผนที่มีดาว${st.stars ? ` ${st.stars} ดาว` : ''}: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
+      const pr = PRESSURE[continentOf(mp.id)];
+      if (pr) h += `<section><h2>แรงกดดันทวีปที่ ${continentOf(mp.id)}</h2><p>ดีบัฟติดตัวตลอดเวลาที่อยู่ในแผนที่ของทวีปนี้: ${pr.join(' · ')}</p>
+        <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p></section>`;
       h += `<section><h2>มอนสเตอร์ในแผนที่</h2><div class="tw"><table><tr><th>มอนสเตอร์</th><th class="num">Lv</th><th class="num">HP</th><th class="num">EXP</th><th>ธาตุ</th><th>เผ่า</th><th>ขนาด</th><th>ตี</th></tr>${mp.list.map(({m, count}) => `<tr><td>${m.star ? '★ ' : ''}${m.boss ? '👑 ' : ''}${rangeIcon(m)}<a class="mini" href="#monsters/${m.id}">${img(monArt(m.id))}${esc(m.name)}</a></td><td class="num">${m.level}</td><td class="num">${num(m.hp)}</td><td class="num">${num(m.exp)}</td><td>${elTag(m.element, m.elementLevel)}</td><td>${esc(RACE[m.race]||m.race)}</td><td>${esc(SIZE[m.size]||m.size)}</td><td>${m.magicAttack ? 'เวท' : 'กายภาพ'} <span class="note">${m.attackRangeTiles} ช่อง</span> ${rangeTag(m)}</td></tr>`).join('')}</table></div><p class="note">🏹 ตีไกล = ตีปกติได้ตั้งแต่ ${FAR} ช่อง · ↗ สกิลไกล = ตีปกติประชิด แต่มีสกิลถึงไกล (ชี้ที่ป้ายเพื่อดูชื่อสกิล)</p></section>`;
       h += pickSection(mp) + `<section><h2>ใช้ธาตุไหนฟาร์มดี</h2>
           <p class="note">ตัวคูณดาเมจต่อมอนที่เลือกไว้ · "เฉลี่ย" คิดถ่วงตาม HP สมมติว่ามอนทุกชนิดเกิดเท่ากัน · มี x0 = มีตัวที่ตีไม่เข้า</p>
