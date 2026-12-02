@@ -424,6 +424,7 @@ function runCalc(mp){
 /* ---------- defensive card calculator (map page) ---------- */
 calc.def = Object.assign({dr:0, hp:10000, head:1, normEl:'neutral', skill:50, slots:{Armor:true, Cape:true, Pants:true, Boot:true}}, calc.def || {});
 const RACES = Object.keys(RACE), SIZES = Object.keys(SIZE);
+const DR_CAP = 60; // in-game: total "ลดดาเมจ" stops at 60% (confirmed by a player, 2 Dec 2026)
 // vector layout: 0 dr,1 meleeRed,2 rangedRed,3 magicRed,4 hp,5 hpPct, then resEl, resRace, physRace, magRace, resSize
 const V = {dr:0, melee:1, ranged:2, magic:3, hp:4, hpPct:5, el:6, race:6 + ELS.length, pr:6 + ELS.length + RACES.length, mr:6 + ELS.length + 2*RACES.length, size:6 + ELS.length + 3*RACES.length};
 const VLEN = V.size + SIZES.length;
@@ -461,9 +462,9 @@ function mapHits(ms){
   return hits.filter(h => h.w > 0);
 }
 function defScore(T, hits){
-  const d = calc.def, bdr = Math.min(99, +d.dr || 0), hp = Math.max(1, +d.hp || 1);
+  const d = calc.def, bdr = Math.min(DR_CAP, +d.dr || 0), hp = Math.max(1, +d.hp || 1);
   const pos = x => Math.max(0, x);
-  const fdr = pos(1 - (bdr + T[V.dr]) / 100) / (1 - bdr / 100);
+  const fdr = (1 - Math.min(DR_CAP, bdr + T[V.dr]) / 100) / (1 - bdr / 100);
   let dmg = 0;
   for (const h of hits) {
     let f = fdr * pos(1 - T[V.el + h.el] / 100) * pos(1 - (T[V.race + h.race] + T[(h.phys ? V.pr : V.mr) + h.race]) / 100) * pos(1 - T[V.size + h.size] / 100);
@@ -552,7 +553,7 @@ function defSection(){
   return `<section id="cd"><h2>คำนวณการ์ดป้องกัน</h2>
     <p class="note">หาชุดการ์ดที่ทำให้ยืนในแผนที่นี้ได้นานที่สุด (ลดดาเมจที่รับ + เพิ่ม Max HP) · ตั้งค่าที่นี่ใช้กับทุกแผนที่</p>
     <div class="cc-ctl">
-      <label>ลดดาเมจที่มีอยู่แล้ว <input type="number" data-cd="dr" min="0" max="95" value="${+d.dr || 0}" style="width:64px"> %</label>
+      <label>ลดดาเมจที่มีอยู่แล้ว <input type="number" data-cd="dr" min="0" max="${DR_CAP}" value="${+d.dr || 0}" style="width:64px"> %</label>
       <label>Max HP ตอนนี้ <input type="number" data-cd="hp" min="1" step="100" value="${+d.hp || 10000}" style="width:90px"></label>
       <label>หมวกที่มีรูการ์ด <select data-cd="head">${[0,1,2,3].map(n => `<option${n == d.head ? ' selected' : ''}>${n}</option>`).join('')}</select> ชิ้น</label>
     </div>
@@ -566,7 +567,7 @@ function defSection(){
     <div id="cd-out1"></div>
     <p class="note" style="margin-top:10px">"ทนได้นานขึ้น" = Max HP ที่เพิ่ม ÷ ดาเมจที่รับ เทียบกับไม่ใส่การ์ด · ถ่วงน้ำหนักตาม ATK ของมอนแต่ละตัว (ไม่นับบอส) ·
     ใช้ระยะโจมตี 4 ช่องขึ้นไปเป็น "ระยะไกล" · ลดดาเมจ % ของการ์ดบวกรวมกับค่าที่มีอยู่แล้ว ต่างประเภทคูณกัน (แบบ RO — ยังไม่ยืนยันกับเกมนี้) ·
-    ไม่รวม DEF / MDEF / FLEE / บล็อก / VIT และไม่รู้ว่าเกมมีเพดานลดดาเมจหรือไม่ · ปุ่ม ✕ ใช้รายการเดียวกับตัวคำนวณการ์ดอาวุธ</p></section>`;
+    ลดดาเมจที่ได้รับ (ค่ารวม) มีเพดาน ${DR_CAP}% — ถ้าในหน้าตัวละครขึ้น ${DR_CAP}% แล้ว การ์ดลดดาเมจจะไม่ช่วยเลย ส่วนลดดาเมจประชิด / ระยะไกล / เวท / ธาตุ / เผ่า / ขนาดยังไม่รู้ว่าโดนเพดานเดียวกันไหม (คิดแยก) · ไม่รวม DEF / MDEF / FLEE / บล็อก / VIT · ปุ่ม ✕ ใช้รายการเดียวกับตัวคำนวณการ์ดอาวุธ</p></section>`;
 }
 
 function itemDetail(i){
