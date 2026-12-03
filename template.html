@@ -253,6 +253,15 @@ const rangeTag = m => { const r = rangeOf(m), sn = r.sk.map(s => `${s.name} ${s.
   return r.far ? `<span class="tag far" title="ตีปกติได้ไกล ${m.attackRangeTiles} ช่อง${sn ? ' · สกิล: ' + esc(sn) : ''}">🏹 ตีไกล ${m.attackRangeTiles} ช่อง</span>`
     : r.sk.length ? `<span class="tag farsk" title="ตีปกติระยะประชิด แต่สกิลถึง: ${esc(sn)}">↗ สกิลไกล ${r.skMax} ช่อง</span>` : ''; };
 const rangeIcon = m => { const r = rangeOf(m); return r.far ? `<span title="ตีไกล ${m.attackRangeTiles} ช่อง">🏹</span> ` : ''; };
+/* what a map hits you with: magic share of normal attacks and of skills, each monster weighted by how many spawn (bosses left out) */
+const dmgMix = mp => {
+  const xs = mp.list.filter(x => !x.m.boss && x.m.canAttack !== false), w = x => x.count || 1, sum = a => a.reduce((s, x) => s + x.w, 0);
+  const atk = xs.map(x => ({w:w(x), mag:!!x.m.magicAttack})), skills = xs.flatMap(x => (x.m.skills || []).map(s => ({...s, mon:x.m, w:w(x), mag:s.kind === 'magic'})));
+  const pct = a => sum(a) ? Math.round(sum(a.filter(x => x.mag)) / sum(a) * 100) : null;
+  const atkMag = pct(atk), skMag = pct(skills), all = skMag == null ? atkMag : Math.round((atkMag + skMag) / 2);
+  const verdict = all == null ? '' : all >= 65 ? 'เน้นกันเวท' : all <= 35 ? 'เน้นกันกาย' : 'ผสม กายกับเวทพอๆ กัน';
+  return {atkMag, skMag, all, verdict, skills};
+};
 // continent pressure: every map of a deeper continent debuffs the player (read from the in-game buff tooltip, 2 Dec 2026)
 const PRESSURE = {3: ['ATK −10%', 'MATK −10%', 'สเตตัสทุกตัว −5 (ไม่ต่ำกว่า 1)', 'ลดความเสียหายที่ได้รับ −5%', 'อัตราบล็อก −5%', 'ความเร็วเคลื่อนที่ −5%']};
 const continentOf = id => +(/^w(\d+)_/.exec(id || '') || [])[1] || 0;
@@ -793,7 +802,7 @@ const CATS = {
     match: (m, st) => (!st.star || m.star) && (!st.boss || m.boss),
     text: m => `${m.name} ${m.id} ${m.list.map(x=>x.m.name).join(' ')}`,
     row: m => ({ic: m.list[0] ? img(monArt(m.list[0].m.id)) : '', name: `${m.star ? '<span style="color:var(--accent)">★</span> ' : ''}${esc(m.name)}`,
-      sub: `${m.list.length} ชนิด · ${[...new Set(m.list.map(x=>EL[x.m.element]))].join(' ')}`, right: m.min === m.max ? `Lv.${m.min}` : `Lv.${m.min}–${m.max}`}),
+      sub: `${m.list.length} ชนิด · ${[...new Set(m.list.map(x=>EL[x.m.element]))].join(' ')}${(d => d.verdict ? ` · ${d.all >= 65 ? 'โดนเวท' : d.all <= 35 ? 'โดนกาย' : 'กาย+เวท'}` : '')(dmgMix(m))}`, right: m.min === m.max ? `Lv.${m.min}` : `Lv.${m.min}–${m.max}`}),
     get: id => mapById.get(id),
     detail: mp => {
       let h = `<div class="dh"><div><h1>${mp.star ? '★ ' : ''}${esc(mp.name)}</h1>
@@ -804,6 +813,11 @@ const CATS = {
       const pr = PRESSURE[continentOf(mp.id)];
       if (pr) h += `<section><h2>แรงกดดันทวีปที่ ${continentOf(mp.id)}</h2><p>ดีบัฟติดตัวตลอดเวลาที่อยู่ในแผนที่ของทวีปนี้: ${pr.join(' · ')}</p>
         <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p></section>`;
+      const dm = dmgMix(mp);
+      if (dm.verdict) h += `<section><h2>โดนดาเมจแบบไหน: กายภาพหรือเวท</h2>
+        <p><b>${dm.verdict}</b> — ตีปกติ: เวท ${dm.atkMag}% · กายภาพ ${100 - dm.atkMag}%${dm.skMag != null ? ` · สกิลมอน: เวท ${dm.skMag}% · กายภาพ ${100 - dm.skMag}%` : ''}</p>
+        ${dm.skills.length ? `<div class="tw"><table><tr><th>มอนสเตอร์</th><th>สกิล</th><th>ประเภท</th><th>ธาตุ</th><th class="num">ระยะ</th><th class="num">ดาเมจ</th><th class="num">ร่าย / คูลดาวน์</th><th>ผลติด</th></tr>${dm.skills.map(s => `<tr><td><a class="mini" href="#monsters/${s.mon.id}">${img(monArt(s.mon.id))}${esc(s.mon.name)}</a></td><td>${esc(s.name)}</td><td>${s.mag ? 'เวท' : 'กายภาพ'}</td><td>${s.element ? elTag(s.element) : ''}</td><td class="num">${s.rangeTiles ?? ''}</td><td class="num">${s.hitPercent ?? ''}%${s.hits > 1 ? ` ×${s.hits}` : ''}</td><td class="num">${(s.castMs || 0) / 1000} / ${(s.cooldownMs || 0) / 1000} วิ</td><td>${[s.stunMs ? `มึน ${s.stunMs / 1000} วิ` : '', s.slowPercent ? `ช้า ${s.slowPercent}% ${(s.slowMs || 0) / 1000} วิ` : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table></div>` : ''}
+        <p class="note">นับมอนตามจำนวนที่เกิดในแผนที่ ไม่นับบอส · "เน้นกันเวท" = เวท 65% ขึ้นไป (เฉลี่ยตีปกติกับสกิล) → MDEF / ลดดาเมจเวท · "เน้นกันกาย" = กายภาพ 65% ขึ้นไป → DEF / ลดดาเมจประชิด · ลดดาเมจทั่วไปรวมทุกแหล่งไม่เกิน ${DR_CAP}%</p></section>`;
       h += `<section><h2>มอนสเตอร์ในแผนที่</h2><div class="tw"><table><tr><th>มอนสเตอร์</th><th class="num">Lv</th><th class="num">HP</th><th class="num">EXP</th><th>ธาตุ</th><th>เผ่า</th><th>ขนาด</th><th>ตี</th></tr>${mp.list.map(({m, count}) => `<tr><td>${m.star ? '★ ' : ''}${m.boss ? '👑 ' : ''}${rangeIcon(m)}<a class="mini" href="#monsters/${m.id}">${img(monArt(m.id))}${esc(m.name)}</a></td><td class="num">${m.level}</td><td class="num">${num(m.hp)}</td><td class="num">${num(m.exp)}</td><td>${elTag(m.element, m.elementLevel)}</td><td>${esc(RACE[m.race]||m.race)}</td><td>${esc(SIZE[m.size]||m.size)}</td><td>${m.magicAttack ? 'เวท' : 'กายภาพ'} <span class="note">${m.attackRangeTiles} ช่อง</span> ${rangeTag(m)}</td></tr>`).join('')}</table></div><p class="note">🏹 ตีไกล = ตีปกติได้ตั้งแต่ ${FAR} ช่อง · ↗ สกิลไกล = ตีปกติประชิด แต่มีสกิลถึงไกล (ชี้ที่ป้ายเพื่อดูชื่อสกิล)</p></section>`;
       h += pickSection(mp) + `<section><h2>ใช้ธาตุไหนฟาร์มดี</h2>
           <p class="note">ตัวคูณดาเมจต่อมอนที่เลือกไว้ · "เฉลี่ย" คิดถ่วงตาม HP สมมติว่ามอนทุกชนิดเกิดเท่ากัน · มี x0 = มีตัวที่ตีไม่เข้า</p>
