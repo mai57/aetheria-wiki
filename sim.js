@@ -236,7 +236,8 @@ const VARIANT = {
   'landing-blast-twin': {f:0.65, m:(X, T, e) => ({pre:2 * X / 100 * e.N, note:'ระเบิดทั้งจุดออกตัวและจุดลง (ถือว่าโดนทุกตัวทั้ง 2 จุด)'})},
   'cluster-trap-swarm': {f:1, m:(X, T) => ({directMul:3 * (1 - rng(/ดาเมจกับดัก -(\d+)%/, T, 47) / 100), note:'ถือว่ากับดักทั้ง 3 อันโดน'})},
   'sanctify-judgement': {f:0.4, m:X => ({directMul:1 + X / 100, note:'ทุกเผ่า'})},
-  'penetration-exploit': {f:0.4, m:(X, T, e) => ({directMul:e.elMult > 1 ? 1 + X / 100 : 1, note:e.elMult > 1 ? '' : 'ได้เฉพาะเป้าที่แพ้ธาตุ (ตัวคูณธาตุเกิน 1)'})},
+  // 4 Dec 2026: a 5 s debuff on every enemy hit, no longer only those weak to the element; bosses get half; several players don't stack
+  'penetration-exploit': {f:0.4, m:X => ({directMul:1 + X / 100, note:'ศัตรูทุกตัวที่โดน รับดาเมจสกิลธาตุเดียวกัน (ของทุกคน) เพิ่ม 5 วิ · บอสได้ครึ่งเดียว'})},
   // Split: half the damage takes the new element (ตัวคูณธาตุ), half keeps the skill's own (taken as ×1); the bonus is on that half
   'convert-split': {f:1, m:(X, T, e) => ({elHalf:true, directMul:e.elMult > 1 ? 1 + rng(/แพ้ธาตุ\? \+(\d+)%/, T, 20) / 200 : 1, note:'ครึ่งหนึ่งเป็นธาตุใหม่ อีกครึ่งถือว่า ×1'})},
 };
