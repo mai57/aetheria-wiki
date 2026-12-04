@@ -91,10 +91,14 @@ def safe(name):
 
 
 def save(m):
+    snap = ((m.get("message_snapshots") or [{}])[0]).get("message")
+    if snap:  # an older post forwarded by hand from #update: file it under the original post's date
+        m = {**m, **{k: snap[k] for k in ("content", "embeds", "attachments", "timestamp") if snap.get(k)}, "forwarded": True}
     when = datetime.datetime.fromisoformat(m["timestamp"]).astimezone(BKK)
     day = OUT / when.strftime("%Y-%m-%d")
     day.mkdir(parents=True, exist_ok=True)
-    lines = [f"# {when:%Y-%m-%d %H:%M} (เวลาไทย) · {m.get('author', {}).get('username', '?')} · message {m['id']}", ""]
+    who = "ส่งต่อจาก #update" if m.get("forwarded") else m.get("author", {}).get("username", "?")
+    lines = [f"# {when:%Y-%m-%d %H:%M} (เวลาไทย) · {who} · message {m['id']}", ""]
     if m.get("content"):
         lines += [m["content"], ""]
     files, urls = [], []
