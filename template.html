@@ -610,6 +610,7 @@ function itemDetail(i){
   }
   if (i.album?.length) h += `<section><h2>โบนัสสมุดการ์ด (ลงทะเบียน)</h2><ul class="plain">${i.album.map(a => { const [l, v] = attrShort(a.stat || a.type, a.value); return `<li>${esc(l)} <b>${v}</b></li>`; }).join('')}</ul></section>`;
   if (i.type === 'Card') h += cardStarSection(i);
+  if (i.type === 'WeaponStone') h += `<section><h2>เปลี่ยนแบบศิลาอาวุธ</h2><p>ที่ Runesmith Garrick (หน้าต่างผสมชิ้นส่วนเลื่อนขั้น / ศิลาอาวุธ → เปลี่ยนศิลาอาวุธ) เปลี่ยน Frostmark / Quake / Ricochet / Phase Stone เป็นแบบที่ต้องการได้ ก้อนละ <b>100,000,000 z</b> สำเร็จทุกครั้ง</p><p class="note">จากประกาศอัปเดต 2 ธ.ค. 2569</p></section>`;
   if (i.set) h += `<section><h2>เซ็ต</h2>${generic(i.set)}</section>`;
   h += `<section><h2>ข้อมูล</h2><div class="kv">${facts.map(([k,v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></section>`;
   if (i.droppedBy?.length) {
@@ -636,34 +637,41 @@ const STONE_TOOLTIP = {
 const STACK_NOTE = 'ผลต่อการจัดศิลา: ศิลาเสริมที่มีบรรทัดนี้ (Precision / Culling / Swift Cast) ได้ +% จากดาเมจก่อนศิลาเท่านั้น ไม่โดนคูณด้วย Brutality / Multistrike / Combo ฯลฯ · ตัวจำลองดาเมจยังคิดแบบเดิม (คูณกัน)';
 
 /* ---------- skill awakening (ปลุกพลังสกิล) ----------
-   Not in the game's wiki-data (the game sends it only to logged-in players): from the in-game patch notes (20 Nov 2026). */
-const LANCE_AWAKEN = {
+   Not in the game's wiki-data (the game sends it only to logged-in players): from the in-game patch notes
+   (20 Nov 2026, changed 1 Dec 2026: element status at Lv.5, new Lv.12 / Lv.15 options, Line +60%, Cleaving 100%). */
+const LANCE_STATUS = {
+  fire: 'ติดไฟ: เผา 5% ของดาเมจต่อวินาที 3 วิ',
+  frost: 'โอกาส 5% แช่แข็ง 2 วิ (บอสไม่ติด)',
+  thunder: 'โอกาส 5% มึน 1.5 วิ (บอสไม่ติด)',
+};
+const lanceAwaken = el => ({
   paths: [['farm', 'ล่ามอน'], ['duel', 'ดวล'], ['boss', 'ล่าบอส']],
   tiers: [
     {lv: 5, opts: [
-      ['หอกเร่ง', 'Quick Lance', 'เวลาร่าย −30% · คูลดาวน์ −20%'],
-      ['หอกไกล', 'Far Lance', 'ระยะร่าย +1 ช่อง · ดาเมจ +10%'],
-      ['หอกคม', 'Sharp Lance', 'ดาเมจ +25%']]},
+      ['หอกเร่ง', 'Quick Lance', `เวลาร่าย −30% · คูลดาวน์ −20% · ${LANCE_STATUS[el]}`],
+      ['หอกไกล', 'Far Lance', `ระยะร่าย +1 ช่อง · ดาเมจ +10% · ${LANCE_STATUS[el]}`],
+      ['หอกคม', 'Sharp Lance', `ดาเมจ +25% · ${LANCE_STATUS[el]}` + (el === 'fire' ? '' : ' · ใส่บอส / Elite +15% บวกกับหอกล่ายักษ์ได้ (รวม +45%)')]]},
     {lv: 12, opts: [
       ['หอกแตก', 'Burst Lance', 'หอกกระโดดต่อจากเป้าไปมอนที่ใกล้ที่สุดในระยะ 3 ช่อง ต่อกันเป็นโซ่สูงสุด 3 ตัว ไม่ซ้ำตัว แรง 70% ของดาเมจทั้งสกิล (นับศิลาที่ใส่ด้วย) · ใส่ศิลา Chain ด้วย ศิลาจะเด้งอีกชุดแยกจากโซ่นี้ แรงตามศิลา'],
-      ['หอกตัดร่าย', 'Cutting Lance', 'ผู้เล่นที่กำลังร่ายโดนดาเมจ +40% · PvE: มอนที่กำลังใช้สกิล +40%'],
+      ['หอกทลายอาคม', '', 'ค่าลดดาเมจเวทของมอนมีผลกับหอกแค่ครึ่งเดียว · PvP: ค่าต้านทานธาตุจากการ์ดและผ้าคลุมของเป้ามีผลครึ่งเดียว (แทนหอกตัดร่ายเดิม)'],
       ['หอกล่ายักษ์', 'Giant-Slayer Lance', 'หอกใส่บอส / Elite ดาเมจ +30%']]},
     {lv: 15, opts: [
-      ['หอกทะลวงแนว', 'Line Lance', 'หอกพุ่งทะลุเป้าต่ออีก 5 ช่อง ศัตรูทุกตัวในแนวโดน 100% ของดาเมจทั้งสกิล (นับศิลาที่ใส่ด้วย)'],
-      ['หอกทะลุผ้าคลุม', 'Cloak-Piercing Lance', 'ค่าต้านทานธาตุของเป้า (ผ้าคลุม / การ์ด) มีผลกับหอกครึ่งเดียว · PvE: มอนที่ต้านธาตุหอก รับดาเมจเต็ม (ไม่โดนลดดาเมจธาตุ)'],
-      ['หอกผ่าซ้ำ', 'Cleaving Lance', 'หอกผ่าเป้าหลักซ้ำอีก 1 ครั้ง 80% ของดาเมจทั้งสกิล (นับศิลาที่ใส่ด้วย)']]},
+      ['หอกทะลวงแนว', 'Line Lance', 'ดาเมจหอก +60% · หอกพุ่งทะลุเป้าต่ออีก 5 ช่อง ศัตรูทุกตัวในแนวโดน 100% ของดาเมจนั้น (นับศิลาที่ใส่ด้วย)'],
+      ['หอกตราร้าว', '', 'ศัตรูที่โดนหอกรับดาเมจจากทุกคน +10% 5 วิ (ต่อเป้า ติดใหม่ได้ทุก 10 วิ) (แทนหอกทะลุผ้าคลุมเดิม)'],
+      ['หอกผ่าซ้ำ', 'Cleaving Lance', 'หอกผ่าเป้าหลักซ้ำอีก 1 ครั้ง 100% ของดาเมจทั้งสกิล (นับศิลาที่ใส่ด้วย)']]},
   ],
-  notes: ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 เลือกได้ชั้นละ 1 แบบ ผสมสายได้ · เปลี่ยนตัวเลือกได้ในหน้าสกิล',
+  notes: ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 เลือกได้ชั้นละ 1 แบบ ผสมสายได้ · เปลี่ยนตัวเลือกได้ในหน้าสกิล · คนที่เลือกช่องเดิมไว้ได้ผลใหม่ทันที',
+    'Lv.5 ทั้ง 3 ตัวเลือกได้สถานะประจำธาตุของหอก (Flame ติดไฟ · Frost แช่แข็ง · Thunder มึน)',
     'เลเวล 11–15 ได้จากไอเทมเท่านั้น · อัปเกรด Level Gem (+1 → +2) ของ Flame / Frost / Thunder Lance ได้ที่ช่างเจียระไน'],
-};
-const AWAKEN = {'fire-bolt': LANCE_AWAKEN, 'cold-bolt': LANCE_AWAKEN, 'lightning-bolt': LANCE_AWAKEN};
+});
+const AWAKEN = {'fire-bolt': lanceAwaken('fire'), 'cold-bolt': lanceAwaken('frost'), 'lightning-bolt': lanceAwaken('thunder')};
 function awakenSection(a){
   return `<section><h2>ปลุกพลังสกิล (Awakening)</h2>
     <div class="tw"><table><tr><th>ปลด</th>${a.paths.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr>
     ${a.tiers.map(t => `<tr><td><b>Lv.${t.lv}</b></td>${t.opts.map(([th, en, fx]) => `<td><b>${esc(th)}</b> <span class="note">${esc(en)}</span><br>${esc(fx)}</td>`).join('')}</tr>`).join('')}
     </table></div>
     <ul class="plain">${a.notes.map(n => `<li class="note">${esc(n)}</li>`).join('')}</ul>
-    <p class="note">ข้อมูลจากประกาศในเกม (20 พ.ย. 2569) — วิกิทางการยังไม่มีส่วนนี้</p></section>`;
+    <p class="note">ข้อมูลจากประกาศในเกม (20 พ.ย. และ 1 ธ.ค. 2569) — วิกิทางการยังไม่มีส่วนนี้</p></section>`;
 }
 
 /* ---------- card stars (อัปดาวการ์ด) ----------

@@ -21,6 +21,11 @@ const RECAST = new Set(['mirage', 'spell-totem', 'unleash', 'spell-echo']);
 const onRecast = st => !RECAST.has(st.id) && (st.conditions || []).some(c => c.includes('การร่ายซ้ำจากรูปปั้น / ภาพลวง / Echo / Unleash ด้วย'));
 const extraTimesWhole = st => (st.conditions || []).some(c => c.startsWith('ดาเมจที่ตีเพิ่มคูณศิลา'));
 const rng = (re, t, d) => { const m = (t || '').match(re); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : d; };
+// Fire Dragon (2 Dec 2026): dragon head X% of the skill, then the ground burns everyone in the circle every 1 s for P% of the skill
+const fireDragon = (X, T, e, sec0) => {
+  const p = rng(/ครั้งละ (\d+)% ของดาเมจสกิล/, T, 25), sec = rng(/(\d+) วิ เผา/, T, sec0);
+  return {set:X / 100, post:p / 100 * sec * e.N, note:`หัวมังกร X% + ไฟลุก ${p}% × ${sec} วิ ทุกตัวในวง`};
+};
 const SIM_TAGS = ['attack','physical','spell','melee','projectile','area','multihit','casttime','elemental','endow','fire','water','wind','earth','holy','poison','dark','trap','movement','stealth','longcd'];
 const TAG_TH = {attack:'โจมตี', physical:'กายภาพ', spell:'เวท', melee:'ประชิด', projectile:'ยิง/กระสุน', area:'วง/พื้นที่', multihit:'ตีหลายครั้ง', casttime:'มีเวลาร่าย', elemental:'มีธาตุ', endow:'เคลือบธาตุ', fire:'ไฟ', water:'น้ำ', wind:'ลม', earth:'ดิน', holy:'ศักดิ์สิทธิ์', poison:'พิษ', dark:'มืด', trap:'กับดัก', movement:'เคลื่อนที่', stealth:'ซ่อนตัว', longcd:'คูลยาว'};
 
@@ -104,7 +109,7 @@ const MODEL = {
   archmage: X => ({plus:X / 100, note:'SP +80%'}),
   pinpoint: X => ({plus:X / 100}),
   jackpot: (X, T) => { const p = rng(/โอกาส (\d+)%/, T, 7) / 100; return {jackpot:1 + p * (X - 1), note:`ค่าเฉลี่ย: โอกาส ${p * 100}% คูณ ×X`}; },
-  'fire-dragon': (X, T, e) => ({set:X / 100, post:0.6 * e.N, note:'หัวมังกร X% + ไฟลุก 15% × 4 วิ ทุกตัวในวง'}),
+  'fire-dragon': (X, T, e) => fireDragon(X, T, e, 4),
   berserk: (X, T, e) => ({plus:X / 100 * Math.min(1, Math.max(0, (90 - e.myHp) / 60))}),
   // support stones whose in-game tooltip says their "ดาเมจสกิลนี้ +P%" is taken from the damage before stones and added on,
   // not multiplied by whole-skill stones (checked 26 Nov 2026): out = P in the same units as the skill-damage pool
@@ -190,7 +195,7 @@ const VARIANT = {
   'ignite-smolder': {f:0.55, m:X => ({dot:{pct:X / 100, sec:6}})},
   'impale-deep': {f:2.2, m:X => ({dot:{pct:X / 100, sec:2}, bleed:true})},
   'fork-scatter': {f:0.55, m:(X, T, e) => ({pre:X / 100 * Math.min(4, e.N - 1)})},
-  'fire-dragon-blaze': {f:0.7, m:(X, T, e) => ({set:X / 100, post:0.9 * e.N, note:'หัวมังกร X% + ไฟลุก 15% × 6 วิ ทุกตัวในวง'})},
+  'fire-dragon-blaze': {f:0.75, m:(X, T, e) => fireDragon(X, T, e, 6)},
   'divine-dice-loaded': {f:1},
   'combo-rhythm': {f:0.66, m:X => ({combo:X / 100, comboEvery:3, note:'ทุกครั้งที่ 3 ในการร่าย คริแน่นอน + ดาเมจคริ X%'})},
   'arcane-flow-tide': {f:1.3, m:(X, T) => { const p = rng(/โอกาส (\d+)%/, T, 70); return {tide:{x:X / 100, p:p / 100, dur:10, out:/ไม่คูณกับศิลาอื่น/.test(T)}, note:`โอกาส ${p}% ต่อการร่าย บัฟ 10 วิ — ครั้งแรกยังไม่ได้`}; }},
