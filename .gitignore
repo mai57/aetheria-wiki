@@ -2,3 +2,5 @@ cache/
 index.html
 _site/
 .DS_Store
+patches/
+cache/wiki-data.new.json

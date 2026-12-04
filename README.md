@@ -13,3 +13,8 @@ python3 build.py --offline  # สร้างใหม่จากไฟล์�
 ```
 
 GitHub Actions (`.github/workflows/deploy.yml`) build และ deploy ขึ้น GitHub Pages ทุกครั้งที่ push และทุกวันเวลา 06:30 น. (เวลาไทย)
+
+## ตามแพทช์
+
+- `python3 tools/fetch_patches.py` — ดึงโพสต์ใหม่จากห้อง #update ที่ Follow เข้าเซิร์ฟเวอร์ตัวเอง (ผ่านบอตของตัวเอง) มาเก็บใน `patches/` พร้อมรูป · token อยู่ใน macOS Keychain (service `aetheria-wiki-discord`) · `patches/` ไม่ขึ้น git
+- `python3 tools/data_diff.py` — เทียบ `cache/wiki-data.json` กับข้อมูลล่าสุดจากเกม บอกว่าไอเทม มอน สกิล ศิลา แผนที่ ตัวไหนเพิ่ม หาย หรือเปลี่ยน
