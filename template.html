@@ -240,7 +240,12 @@ const MAPS = [...mapsById.values()].map(x => {
   return {...x, list:[...x.mons.values()].sort((a,b)=>a.m.level-b.m.level), min:Math.min(...lv), max:Math.max(...lv), star:ms.some(m=>m.star), boss:ms.some(m=>m.boss)};
 }).sort((a,b) => a.min - b.min || a.max - b.max);
 const mapById = new Map(MAPS.map(m => [m.id, m]));
+const DAILY_TYPE = new Set(['scorch_dunes', 'sunken_pyramid', 'molten_core']);   // 5 Dec 2026: one damage type per day
 const SB = DATA.skillBook;
+// wiki-data 5 Dec 2026 merges same-label rows by adding the numbers, so Devotion's +200 HP and +2% HP became "+202%". Split it back from the description.
+{ const f = SB.skills.find(s => s.id === 'faith'), r = f?.rows?.find(r => r.label === 'Max HP');
+  if (r && /\+200 ต่อเลเวล และ \+2%/.test(f.description || '') && /^\+202%$/.test(r.values[0]))
+    f.rows.splice(f.rows.indexOf(r), 1, {label:'Max HP', values:r.values.map((_, i) => `+${(i + 1) * 200}`)}, {label:'Max HP', values:r.values.map((_, i) => `+${(i + 1) * 2}%`)}); }
 const classThai = new Map(SB.classes.map(c => [c.id, c.thai || c.name]));
 const className = new Map(SB.classes.map(c => [c.id, c.name]));
 
@@ -818,6 +823,8 @@ const CATS = {
         <div class="tags">${mp.star ? `<span class="tag star">★ แผนที่ดาว</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
       if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
         h += `<section><p>แผนที่มีดาว${st.stars ? ` ${st.stars} ดาว` : ''}: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
+      if (DAILY_TYPE.has(mp.id)) h += `<section><h2>ประเภทดาเมจประจำวัน</h2><p>แผนที่นี้ (เนินทรายแผดเผา · พีระมิดจมทราย · แกนลาวา) แต่ละวันมอนรับดาเมจเต็มจาก<b>ประเภทเดียว</b>: ตีใกล้ / ตีไกล / เวท ประเภทอื่นขึ้น Miss รวมถึงนก ศิลาอาวุธ และสกิลที่ออกเอง (นับตามสายของผู้ตี) · สลับทุกวัน 06:00 น. ทุกวันแต่ละสายมีแผนที่ของตัวเองหนึ่งแผนที่ · ดูป้ายข้างชื่อแผนที่บนแผนที่โลก (ชี้เมาส์ดูของพรุ่งนี้) · บอส MVP รับดาเมจเต็มทุกประเภท</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
+      if (mp.id === 'w3_ash_fields') h += `<section><h2>ชุดสมุดการ์ด "ทุ่งลาวาดำ"</h2><p>ลงสมุดครบ 4 ใบ (Cinder Hound, Basalt Rhino, Ash Shaman, Lava Drake) ได้ <b>LUK +2, INT +1, ร่ายเร็วขึ้น 2%</b> · มอนในแผนที่ 200 ตัว เกิดใหม่ 7 วิ</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
       const pr = PRESSURE[continentOf(mp.id)];
       if (pr) h += `<section><h2>แรงกดดันทวีปที่ ${continentOf(mp.id)}</h2><p>ดีบัฟติดตัวตลอดเวลาที่อยู่ในแผนที่ของทวีปนี้: ${pr.join(' · ')}</p>
         <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p></section>`;
