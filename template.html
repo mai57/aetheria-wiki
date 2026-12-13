@@ -178,8 +178,9 @@ const SIZE = {small:'เล็ก',medium:'กลาง',large:'ใหญ่'};
 const RARITY = {common:'ธรรมดา',uncommon:'ดี',rare:'หายาก',epic:'มหากาพย์',legendary:'ตำนาน'};
 const ITEMTYPE = {Equipment:'อุปกรณ์',Consumable:'ของใช้',Miscellaneous:'ของสะสม/วัตถุดิบ',AwakeningStone:'ศิลาปลุกพลัง',WeaponStone:'ศิลาอาวุธ',Enchantment:'วัสดุตีบวก',Craft:'วัสดุคราฟต์',Card:'การ์ด'};
 const SLOT = {Weapon:'อาวุธ',Helmet:'หมวก',HeadMid:'หัวกลาง',HeadLow:'หัวล่าง',Armor:'เสื้อเกราะ',Cape:'ผ้าคลุม',Glove:'ถุงมือ',Pants:'กางเกง',Boot:'รองเท้า',Acc:'เครื่องประดับ',Shield:'โล่',Ammo:'ลูกธนู',Gem:'เจม',LevelGem:'เจมเลเวล',CostumeHeadTop:'คอสตูมหมวก',CostumeHeadMid:'คอสตูมหน้า',CostumeHeadLow:'คอสตูมปาก',CostumeGarment:'คอสตูมผ้าคลุม',CostumeSpirit:'คอสตูมภูต',CostumeOutfit:'คอสตูมชุด',CostumeCompanion:'คอสตูมคู่หู'};
-const WEAPON = {Sword:'ดาบ',TwoHandSword:'ดาบสองมือ',Dagger:'มีดสั้น',Axe:'ขวาน',TwoHandAxe:'ขวานสองมือ',Spear:'หอก',TwoHandSpear:'หอกสองมือ',Mace:'กระบอง',Staff:'คทา',Bow:'ธนู',Knuckle:'สนับมือ',Katar:'คาตาร์',Instrument:'เครื่องดนตรี',Whip:'แส้',Book:'หนังสือ',Gun:'ปืน',Huuma:'ฮูม่า'};
-const ATTR = {STR:'STR',AGI:'AGI',VIT:'VIT',INT:'INT',DEX:'DEX',LUK:'LUK',MELEE_ATTACK:'ATK',RANGE_ATTACK:'ATK (ระยะไกล)',MAGIC_ATTACK:'MATK',HIT:'HIT',FLEE:'FLEE',CRI:'CRIT',CRI_DAMAGE:'ดาเมจคริ %',MELEE_DEFENSE:'DEF',MAGIC_DEFENSE:'MDEF',MAXHP:'Max HP',MAXSP:'Max SP',MAXHP_PERCENT:'Max HP %',MAXSP_PERCENT:'Max SP %',ATK_PERCENT:'ATK %',MATK_PERCENT:'MATK %',ATK_SPEED:'ASPD',ATK_SPEED_PERCENT:'ASPD %',MOVE_SPEED:'ความเร็วเดิน %',CASTING_SPEED:'ความเร็วร่าย',MELEE_DAMAGE_PERCENT:'ดาเมจประชิด %',RANGE_DAMAGE_PERCENT:'ดาเมจระยะไกล %',MAGIC_DAMAGE_PERCENT:'ดาเมจเวท %',DAMAGE_REDUCTION:'ลดดาเมจที่ได้รับ %',BLOCK_CHANCE:'โอกาสบล็อก %',HEAL_POWER:'พลังฮีล %',HP_DRAIN_ATTACK:'ตีปกติดูดเลือด %',HP_DRAIN_SKILL:'สกิลดูดเลือด %',SP_DRAIN_ATTACK:'ตีปกติดูด SP %',SP_DRAIN_SKILL:'สกิลดูด SP %',STUN_RESIST:'กันสตัน %',MAX_WEIGHT:'น้ำหนักที่แบกได้',ATTACK_RANGE:'ระยะโจมตี (ช่อง)',ATK_STR_OVER_99:'ATK (เมื่อ STR เกิน 99)',RANGED_DAMAGE_REDUCTION:'ลดดาเมจระยะไกลที่ได้รับ %',PERFECT_DODGE:'Perfect Dodge',IGNORE_SIZE:'ยกเลิกการลงโทษขนาดของอาวุธ',BOSS_DAMAGE_REDUCTION:'ลดดาเมจจากบอส %',VS_BOSS:'ดาเมจใส่บอส/MVP %',VS_STATUS:'ดาเมจใส่เป้าที่ติดสถานะผิดปกติ %',PIERCE_RESIST:'ต้านการเจาะเกราะ %',HIT_STACK:'ตีเป้าเดิมครบ (ครั้ง) ครั้งถัดไปแรงขึ้น',HIT_STACK_PERCENT:'ดาเมจครั้งที่ครบ %',CAST_REDUCTION:'ลดเวลาร่าย %',MELEE_DAMAGE_REDUCTION:'ลดดาเมจประชิดที่ได้รับ %',MAGIC_DAMAGE_REDUCTION:'ลดดาเมจเวทที่ได้รับ %',DAMAGE_REDUCTION_VIT:'ลดดาเมจ 1% ทุก VIT 10 สูงสุด %',VS_SIZE_ALL:'ดาเมจใส่มอนทุกขนาด %',GEM_SKILL_DAMAGE:'ดาเมจสกิล %',MOVE_SPEED_PERCENT:'ความเร็วเดิน %'};
+const WEAPON = {Sword:'ดาบ',TwoHandSword:'ดาบสองมือ',Dagger:'มีดสั้น',Axe:'ขวาน',TwoHandAxe:'ขวานสองมือ',Spear:'หอก',TwoHandSpear:'หอกสองมือ',Mace:'กระบอง',Staff:'คทา',Bow:'ธนู',Knuckle:'สนับมือ',Katar:'คาตาร์',Dynamite:'ไดนาไมต์',Instrument:'เครื่องดนตรี',Whip:'แส้',Book:'หนังสือ',Gun:'ปืน',Huuma:'ฮูม่า'};
+const ATTR = {STR:'STR',AGI:'AGI',VIT:'VIT',INT:'INT',DEX:'DEX',LUK:'LUK',MELEE_ATTACK:'ATK',RANGE_ATTACK:'ATK (ระยะไกล)',MAGIC_ATTACK:'MATK',HIT:'HIT',FLEE:'FLEE',CRI:'CRIT',CRI_DAMAGE:'ดาเมจคริ %',MELEE_DEFENSE:'DEF',MAGIC_DEFENSE:'MDEF',MAXHP:'Max HP',MAXSP:'Max SP',MAXHP_PERCENT:'Max HP %',MAXSP_PERCENT:'Max SP %',ATK_PERCENT:'ATK %',MATK_PERCENT:'MATK %',ATK_SPEED:'ASPD',ATK_SPEED_PERCENT:'ASPD %',MOVE_SPEED:'ความเร็วเดิน %',CASTING_SPEED:'ความเร็วร่าย',MELEE_DAMAGE_PERCENT:'ดาเมจประชิด %',RANGE_DAMAGE_PERCENT:'ดาเมจระยะไกล %',MAGIC_DAMAGE_PERCENT:'ดาเมจเวท %',DAMAGE_REDUCTION:'ลดดาเมจที่ได้รับ %',BLOCK_CHANCE:'โอกาสบล็อก %',HEAL_POWER:'พลังฮีล %',HP_DRAIN_ATTACK:'ตีปกติดูดเลือด %',HP_DRAIN_SKILL:'สกิลดูดเลือด %',SP_DRAIN_ATTACK:'ตีปกติดูด SP %',SP_DRAIN_SKILL:'สกิลดูด SP %',STUN_RESIST:'กันสตัน %',MAX_WEIGHT:'น้ำหนักที่แบกได้',ATTACK_RANGE:'ระยะโจมตี (ช่อง)',ATK_STR_OVER_99:'ATK (เมื่อ STR เกิน 99)',RANGED_DAMAGE_REDUCTION:'ลดดาเมจระยะไกลที่ได้รับ %',PERFECT_DODGE:'Perfect Dodge',IGNORE_SIZE:'ยกเลิกการลงโทษขนาดของอาวุธ',BOSS_DAMAGE_REDUCTION:'ลดดาเมจจากบอส %',VS_BOSS:'ดาเมจใส่บอส/MVP %',VS_STATUS:'ดาเมจใส่เป้าที่ติดสถานะผิดปกติ %',PIERCE_RESIST:'ต้านการเจาะเกราะ %',HIT_STACK:'ตีเป้าเดิมครบ (ครั้ง) ครั้งถัดไปแรงขึ้น',HIT_STACK_PERCENT:'ดาเมจครั้งที่ครบ %',CAST_REDUCTION:'ลดเวลาร่าย %',MELEE_DAMAGE_REDUCTION:'ลดดาเมจประชิดที่ได้รับ %',MAGIC_DAMAGE_REDUCTION:'ลดดาเมจเวทที่ได้รับ %',DAMAGE_REDUCTION_VIT:'ลดดาเมจ 1% ทุก VIT 10 สูงสุด %',VS_SIZE_ALL:'ดาเมจใส่มอนทุกขนาด %',GEM_SKILL_DAMAGE:'ดาเมจสกิล %',MOVE_SPEED_PERCENT:'ความเร็วเดิน %',BASE_EXP_PERCENT:'EXP %',JOB_EXP_PERCENT:'Job EXP %',DEF_PERCENT:'DEF %',MDEF_PERCENT:'MDEF %',FREEZE_RESIST:'ต้านแช่แข็ง %',FREEZE_DURATION_CUT:'ติดแช่แข็งสั้นลง %',FREEZE_GUARD:'หลุดแช่แข็งแล้วไม่ติดซ้ำ (วิ)',ROOT_RESIST:'ต้านตรึงขา %',ROOT_GUARD:'หลุดตรึงขาแล้วไม่ติดซ้ำ (วิ)',FEAR_RESIST:'ต้านหวาดกลัว %',FEAR_GUARD:'หลุดหวาดกลัวแล้วไม่ติดซ้ำ (วิ)',SP_BURN_RESIST:'กันเผามานา %',SP_BURN_GUARD:'หลุดเผามานาแล้วไม่ติดซ้ำ (วิ)',SILENCE_RESIST:'ต้านใบ้ %',RESIST_HEAL:'ต้านมึน / แช่แข็งได้ ฟื้น HP (ของ Max HP) %',KILL_HP_PERCENT:'ฆ่ามอนฟื้น HP (ของ Max HP) %',PVP_DAMAGE:'ดาเมจใส่ผู้เล่น %',PVP_DAMAGE_REDUCTION:'ลดดาเมจจากผู้เล่น %',RANGED_FAR_REDUCTION:'ลดดาเมจระยะไกลตามระยะผู้ยิง %',HEAL_CUT_ON_HIT:'ตีโดนผู้เล่น ฮีลที่ผู้เล่นนั้นได้รับลดลง 3 วิ %',FEAR_ON_ATTACK:'ตีปกติโดนผู้เล่น โอกาสทำให้หวาดกลัว 1 วิ %',LOW_HP_WAIL:'เสียงครวญก่อนตาย: โดนผู้เล่นตีตอน HP ต่ำกว่า 30% ผู้เล่นศัตรูรอบตัว 3 ช่องใช้สกิลไม่ได้ 1 วิ (ทุก 60 วิ)'};
+const FLAG_ATTR = new Set(['LOW_HP_WAIL']);   // on/off effects: the value (1) is not a number to show
 const PER_TARGET = [
   ['VS_ELEMENT_','ดาเมจใส่มอนธาตุ{n} %',EL],['VS_RACE_','ดาเมจใส่มอนเผ่า{n} %',RACE],['VS_SIZE_','ดาเมจใส่มอนขนาด{n} %',SIZE],
   ['RESIST_ELEMENT_','ลดดาเมจจากธาตุ{n} %',EL],['RESIST_RACE_','ลดดาเมจจากมอนเผ่า{n} %',RACE],['PHYS_RESIST_RACE_','ลดดาเมจกายภาพจากมอนเผ่า{n} %',RACE],
@@ -203,7 +204,7 @@ function attrShort(type, value){
 }
 function attrText(a){
   const [l, v] = attrShort(a.type, a.value);
-  let s = `${esc(l)} <b>${v}</b>`;
+  let s = FLAG_ATTR.has(a.type) ? esc(l) : `${esc(l)} <b>${v}</b>`;
   if (a.perRefine) s += ` <span class="note">(+${a.perRefine} ต่อการตีบวก)</span>`;
   if (a.minRefine) s += ` <span class="note">(ตีบวก +${a.minRefine} ขึ้นไป)</span>`;
   return s;
@@ -237,9 +238,19 @@ const MAPS = [...mapsById.values()].map(x => {
   const ms = [...x.mons.values()].map(v => v.m);
   const normal = ms.filter(m => !m.boss);
   const lv = (normal.length ? normal : ms).map(m => m.level);
-  return {...x, list:[...x.mons.values()].sort((a,b)=>a.m.level-b.m.level), min:Math.min(...lv), max:Math.max(...lv), star:ms.some(m=>m.star), boss:ms.some(m=>m.boss)};
+  return {...x, list:[...x.mons.values()].sort((a,b)=>a.m.level-b.m.level), min:Math.min(...lv), max:Math.max(...lv), star:ms.some(m=>m.star), moons:Math.max(0, ...ms.map(m => m.star?.moons || 0)), boss:ms.some(m=>m.boss)};
 }).sort((a,b) => a.min - b.min || a.max - b.max);
 const mapById = new Map(MAPS.map(m => [m.id, m]));
+// card-book set bonuses are not in wiki-data: from the patch notes
+const CARD_SET = {
+  w3_ash_fields: {cards:['Cinder Hound', 'Basalt Rhino', 'Ash Shaman', 'Lava Drake'], bonus:'LUK +2, INT +1, ร่ายเร็วขึ้น 2%', more:'มอนในแผนที่ 200 ตัว เกิดใหม่ 7 วิ', date:'5 ธ.ค. 2569'},
+  w3_ice_caves: {bonus:'ลดดาเมจธาตุน้ำ 1%, VIT +1, Max HP +200, วิ่งเร็วขึ้น 2%', more:'การ์ดในถ้ำมี 5 ใบ (รวม Frost Warden)', date:'13 ธ.ค. 2569'},
+  w3_ghost_cave: {cards:['Grave Wisp', 'Chained Revenant', 'Wailing Banshee', 'Bone Reaper'], bonus:'กันใบ้ 5%, Max HP +200, รับดาเมจธาตุมืดลด 1%', date:'13 ธ.ค. 2569'},
+};
+const MAP_NOTE = {
+  w3_ghost_cave: 'มอนทุกตัวมีสกิลสร้างสถานะ: Grave Wisp เผามานาเหลือ 20% และ SP ไม่ฟื้น 2 วิ · Chained Revenant โซ่ตรึงมึน 0.5 วิ ไม่ลดตาม VIT · Wailing Banshee พายุหิมะแช่แข็ง · Bone Reaper เคียวใบ้และสาปลดพลังโจมตี · มอนแข็งกว่าแผนที่อื่นในโลก 3 · ธาตุศักดิ์สิทธิ์ได้เปรียบ · ของดรอปขายได้แพงกว่าแผนที่ 2 ดาวอื่น 5% · ปากถ้ำอยู่ผนังหินตะวันตกเฉียงใต้ของทุ่งผลึก',
+  w3_ice_caves: 'Frost Warden 8 ตัวทั่วแผนที่ เลือดมากกว่ามอนปกติ 3 เท่า ตีปกติได้ไกล 4 ช่อง สกิลทุบพื้นรัศมี 7 ช่อง มึน 2 วิ · Frost Yeti ยิง Ice Shard แนวหน้ากว้าง 5 ยาว 14 ช่อง · ทางเข้าอยู่ทางเหนือของทุ่งลาวาดำ',
+};
 const DAILY_TYPE = new Set(['scorch_dunes', 'sunken_pyramid', 'molten_core']);   // 5 Dec 2026: one damage type per day
 const SB = DATA.skillBook;
 // wiki-data 5 Dec 2026 merges same-label rows by adding the numbers, so Devotion's +200 HP and +2% HP became "+202%". Split it back from the description.
@@ -269,8 +280,16 @@ const dmgMix = mp => {
 };
 // continent pressure: every map of a deeper continent debuffs the player (read from the in-game buff tooltip, 2 Dec 2026)
 const PRESSURE = {3: ['ATK −10%', 'MATK −10%', 'สเตตัสทุกตัว −5 (ไม่ต่ำกว่า 1)', 'ลดความเสียหายที่ได้รับ −5%', 'อัตราบล็อก −5%', 'ความเร็วเคลื่อนที่ −5%']};
+// purple-moon maps (13 Dec 2026): a tier above 2-star maps; monsters carry star.moons
+const tierMark = x => x.moons || x.star?.moons ? '🌙 ' : x.star ? '★ ' : '';
+const tierName = x => { const n = x.moons || x.star?.moons; return n ? `แผนที่ ${n} พระจันทร์ม่วง` : ''; };
+/* status effects of a monster skill: stun / slow / silence / curse are in the data; the rest only in the 13 Dec 2026 patch notes */
+const SKILL_FX_NOTE = {'Mana Burn':'เผามานาเหลือ 20% และ SP ไม่ฟื้น 2 วิ', 'Blizzard Tempest':'แช่แข็ง', 'Chain Bind':'มึนไม่ลดตาม VIT'};
+const DEBUFF = {Curse:'สาป ลดพลังโจมตี'};
+const skFx = s => [s.stunMs ? `มึน ${s.stunMs / 1000} วิ` : '', s.slowPercent ? `ช้า ${s.slowPercent}% ${(s.slowMs || 0) / 1000} วิ` : '', s.silenceMs ? `ใบ้ ${s.silenceMs / 1000} วิ` : '',
+  s.debuff ? DEBUFF[s.debuff] || s.debuff : '', SKILL_FX_NOTE[s.name] || ''].filter(Boolean).join(' · ');
 const continentOf = id => +(/^w(\d+)_/.exec(id || '') || [])[1] || 0;
-const mapLink = id => { const m = mapById.get(id); return m ? `<a href="#maps/${m.id}">${m.star ? '★ ' : ''}${esc(m.name)}</a>` : esc(mapName.get(id) || id); };
+const mapLink = id => { const m = mapById.get(id); return m ? `<a href="#maps/${m.id}">${tierMark(m)}${esc(m.name)}</a>` : esc(mapName.get(id) || id); };
 
 /* ---------- shared detail blocks ---------- */
 function weaknessTable(m){
@@ -669,14 +688,55 @@ const lanceAwaken = el => ({
     'Lv.5 ทั้ง 3 ตัวเลือกได้สถานะประจำธาตุของหอก (Flame ติดไฟ · Frost แช่แข็ง · Thunder มึน)',
     'เลเวล 11–15 ได้จากไอเทมเท่านั้น · อัปเกรด Level Gem (+1 → +2) ของ Flame / Frost / Thunder Lance ได้ที่ช่างเจียระไน'],
 });
-const AWAKEN = {'fire-bolt': lanceAwaken('fire'), 'cold-bolt': lanceAwaken('frost'), 'lightning-bolt': lanceAwaken('thunder')};
+/* awakenings added 13 Dec 2026 (in-game patch notes): Blacksmith throwing axes, Hunter traps, Assassin Reaper's Bite remade, Bard Mending Melody */
+const P3 = [['farm', 'ล่ามอน'], ['duel', 'ดวล'], ['build', 'สายบิลด์']];
+const NOTE13 = 'เลือกได้ชั้นละ 1 แบบ ผสมสายได้ · เปลี่ยนตัวเลือกได้ในหน้าสกิล';
+const SRC13 = 'ประกาศอัปเดตในเกม 13 ธ.ค. 2569';
+const aw = (paths, rows, notes, src = SRC13) => ({paths, tiers:rows.map(([lv, ...opts]) => ({lv, opts:opts.map(([th, fx]) => [th, '', fx])})), notes, src});
+const AWAKEN = {'fire-bolt': lanceAwaken('fire'), 'cold-bolt': lanceAwaken('frost'), 'lightning-bolt': lanceAwaken('thunder'),
+  'triple-hatchet': aw(P3, [
+    [5, ['ปาใส่ฝูง', 'ดาเมจ +8% ต่อมอนรอบเป้า สูงสุด +40%'], ['ขวานขู่ขวัญ', 'ผู้เล่นที่โดน 2 ครั้งภายใน 4 วิ หวาดกลัว วิ่งหนีออกห่างผู้ปา 1 วิ (ไม่ใช่มึน)'], ['มือไว', 'คูลดาวน์สั้นลง 0.4% ต่อ AGI สูงสุด 40%']],
+    [7, ['ขวานพุ่งต่อ', 'ฆ่าเป้าได้ ปาชุดใหม่ใส่ตัวถัดไปฟรี สูงสุด 3 ทอด'], ['ขวานตัดร่าย', 'ผู้เล่นที่โดนถูกตัดร่าย'], ['คอมโบเหล็ก', 'เป้าที่เพิ่งโดนขวานกระดอน โดนแรงขึ้น 30%']],
+    [10, ['ขวานบูมเมอแรง', 'ปาใส่เป้าที่เลือก ศัตรูรอบเป้ารัศมี 5 ช่องโดน 70% ของความเสียหายทั้งหมดที่เป้าโดน (ศิลามีผล) · ใช้ไม่ได้ในสงครามกิลด์และสมรภูมิ 20 vs 20'], ['ขวานประหาร', '3 เล่มรวมเป็นเล่มเดียว แรงขึ้น 10% · ฮีลที่เป้าได้รับ −40% 4 วิ'], ['สามเล่มไม่มีวันหมด', 'ทุกฮิตที่คริ ปาเพิ่มอีก 1 เล่ม สูงสุด +3']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 7 / 10 · ' + NOTE13, 'ต้องถือขวานหรือขวานสองมือ · Lv.6–10 ได้จาก Level Gem เท่านั้น']),
+  'whirling-axe': aw(P3, [
+    [5, ['ขวานเร่งรอบ', 'มอนตายในวง วงตีถี่ขึ้น 10% ต่อตัว สูงสุด 50% และอยู่นานขึ้นสูงสุด 3 วิ'], ['วงเหล็ก', 'ศัตรูที่โดนเดินช้าลง 30% 2 วิ'], ['ขวานตามมือ', 'ขวานสองมือ รัศมี +1 ช่อง · ขวานมือเดียว คูลดาวน์ −30%']],
+    [7, ['ขวานไล่ฝูง', 'วงเลื่อนไปหามอนที่หนาที่สุด 2 ช่อง/วิ ดาเมจ +25%'], ['กรงใบมีด', 'ผู้เล่นที่โดนใช้สกิลพุ่งหรือวาร์ปไม่ได้ 2 วิ'], ['เรียกขวานคืน', 'วงหมดแล้วขวานบินกลับมาหาเรา ตีทุกตัวบนทาง 200% และรีเซ็ตคูลดาวน์ขวานสามเล่มกับขวานกระดอน']],
+    [10, ['พายุเหล็ก', 'ไม่วางวง ปาขวานไปจุดเป้า ขวานหมุนตีทุกตัวในวง 2 ครั้งแล้วบินกลับ แรงรวมเท่าวงตี 10 ครั้ง ดาเมจ −20% · ใช้ไม่ได้ในสงครามกิลด์และสมรภูมิ 20 vs 20'], ['ขวานตัดเอ็น', 'ผู้เล่นที่โดนครบ 3 ครั้งเดินไม่ได้ 1.5 วิ · วงทะลุ Aegis Barrier'], ['ขวานสองเล่ม', 'วางได้ 2 วง คูลดาวน์ −60% แต่ละวงดาเมจ −25%']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 7 / 10 · ' + NOTE13, 'Maelstrom Cleaver ทำให้ขวานหมุนแรงขึ้นและคูลดาวน์สั้นลง · รัศมีรวมทุกอย่างกว้างได้สูงสุด 6 ช่อง']),
+  'ricochet-axe': aw(P3, [
+    [5, ['เด้งตามศพ', 'ตัวที่ตายระหว่างเด้งได้เด้งเพิ่ม สูงสุด +3'], ['เด้งหลุดเป้า', 'ผู้เล่นที่โดนเลือกเป้าเราไม่ได้ 2 วิ'], ['ขวานหนัก', 'ขวานสองมือ เด้งละ +25% · ขวานมือเดียว เด้ง +1 ครั้ง']],
+    [12, ['ตาเหยี่ยว', 'หาเป้าถัดไปไกล 7 ช่อง ดาเมจ +20%'], ['ขวานทุบขวดยา', 'ผู้เล่นที่โดนทั้งลูกแรกและลูกเด้ง ยาที่ใช้ใน 6 วิคูลดาวน์นานขึ้น 2 วิ'], ['ขวานคืนมือ', 'เด้งสุดท้ายกลับมาหาเรา คูลดาวน์ขวานสามเล่มลดครึ่ง และแรงขึ้น 20% 5 วิ']],
+    [15, ['ขวานไม่หยุด', 'เด้งไม่จำกัด 2.5 วิ เด้งละ +10% สูงสุด +100%'], ['ล่าหัว', 'ทุกครั้งที่โดนผู้เล่น ลบบัฟที่เหลือนานที่สุด 1 อย่าง (คนเดิมทุก 15 วิ)'], ['พายุขวาน', 'เด้งผ่านวงขวานหมุนของเรา วงตีเพิ่มทันทีและอยู่นานขึ้น 0.5 วิ']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 ตามประกาศ (ข้อมูลสกิลในเกมเขียน Lv.5 / 10 / 15) · ' + NOTE13]),
+  'land-mine': aw(P3, [
+    [5, ['ระเบิดซ้ำ', 'ระเบิดแล้วไม่หาย ตั้งใหม่ใน 1 วิ ระเบิดได้อีก 1 ครั้ง (วางทับมอนก็ได้)'], ['ระเบิดเงียบ', 'ผู้เล่นศัตรูมองไม่เห็นกับดักนี้ (ใช้คู่ระเบิดหลอก ของปลอมก็ล่องหนด้วย)'], ['ชนวนสั้น', 'วางแล้วได้อีก 1 อันข้างกัน']],
+    [12, ['ระเบิดลูกโซ่', 'มอนที่ตายจากกับระเบิด ส่งแรงระเบิด 60% ไปโดนมอน 3 ตัวที่ใกล้ที่สุดในระยะ 3 ช่อง'], ['ระเบิดปลดอาวุธ', 'ศัตรูที่โดนใช้สกิลโจมตีไม่ได้ 1 วิ'], ['ชนวนคู่', 'วางลูกที่ 2 ภายใน 5 วิ ลูกแรกระเบิดตาม']],
+    [15, ['ทุ่งทุ่นระเบิด', 'ระเบิดรัศมี 5 ช่อง วางค้างได้ 5 อัน อันหนึ่งระเบิด อันอื่นในระยะ 3 ช่องระเบิดตาม'], ['ระเบิดหลอก', 'วางแล้วได้ของปลอมอีก 2 อัน ศัตรูเห็นทั้ง 3 อัน ระเบิดจริงอันเดียว'], ['ทุ่นระเบิดยักษ์', 'วางค้างได้ทีละ 1 อัน แต่แรงขึ้น 80% รัศมีระเบิด +2 ช่อง']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 · ' + NOTE13, 'ใช้ได้ทั้งตอนถือธนูและไดนาไมต์']),
+  'claymore-trap': aw(P3, [
+    [5, ['วางไว', 'คูลดาวน์ −20% และวางกับดักได้ไกลขึ้น 2 ช่อง'], ['ไฟเผาแผล', 'ศัตรูที่โดนถูกฮีลน้อยลง 30% นาน 4 วิ'], ['ช่างไฟ', 'ดาเมจกับดัก +INT×1']],
+    [12, ['ไฟลามศพ', 'คูลดาวน์เหลือ 1.5 วิ และมอนที่ตายจากกับดักระเบิดเป็นไฟ 50% ใส่มอนรอบตัวในระยะ 2 ช่อง'], ['ควันหน่วงขา', 'ศัตรูที่โดนเดินช้าลง 40% นาน 2 วิ'], ['โยนกับดัก', 'โยนได้ไกลขึ้น 4 ช่อง']],
+    [15, ['ระเบิดสามจังหวะ', 'ระเบิดรัศมี 5 ช่อง 3 ครั้งติดกัน ห่างกันครั้งละ 0.1 วิ ครั้งละ 60% (รวม 180%)'], ['ระเบิดสะท้าน', 'ศัตรูที่โดนมึน 0.5 วิ เต็มเวลาเสมอ VIT ลดไม่ได้ (การ์ดกันมึนกันได้)'], ['ดินปืนอัดแน่น', 'ตอนถือไดนาไมต์ แรงขึ้น 30% รัศมีระเบิด +1 ช่อง']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 · ' + NOTE13, 'Inferno Trap แรงตาม INT + DEX: แต้มที่อัปเองนับเต็ม แต้มจากของสวมใส่และบัฟนับครึ่ง · คูลดาวน์ 2 วิ (13 ธ.ค. 2569)']),
+  'grimtooth': aw([['boss', 'ล่าบอส (มัจจุราช)'], ['duel', 'ดวล (เงาตามล่า)'], ['farm', 'ล่ามอน (เงาฝูง)']], [
+    [5, ['เล็งจุดตาย', 'เป้าที่เลือกโดนแรงขึ้น 30%'], ['บดตาเล็ก', 'ผู้เล่นที่โดนตรวจจับการซ่อนไม่ได้ 2 วิ'], ['กัดตามกลิ่น', 'มอนที่ติดพิษโดนแรงขึ้น 25% เล็งได้ไกลขึ้น 2 ช่อง']],
+    [12, ['ประทับมรณะ', 'กัดเป้าเดิมแรงขึ้นครั้งละ 6% สูงสุด 60%'], ['ตรึงเงา', 'ผู้เล่นที่โดนเดินไม่ได้ 1 วิ (คนเดิมทุก 8 วิ)'], ['เขี้ยวพิษ', 'มอนที่โดนมีโอกาส 30% ติดพิษ 5 วิ']],
+    [15, ['มัจจุราชเงา', 'ดาเมจ +100% คูลดาวน์ +50% · ตีบอส คริแรงขึ้น 30%'], ['กัดเงา', 'ผู้เล่นที่โดนมองไม่เห็นเราจากระยะเกิน 3 ช่อง 3 วิ'], ['เงาล่าฝูง', 'ดาเมจ +60% ฆ่าได้แล้วกัดมอนตัวถัดไปในระยะ 5 ช่องฟรี 1 ครั้ง']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 · ' + NOTE13 + ' · ทำใหม่ทั้งชุด 13 ธ.ค. 2569: ตัวเลือกเดิมย้ายไปเป็นตัวใหม่ในตำแหน่งเดียวกัน',
+     'ตั้งแต่ Lv.12 ทุกตัวเลือกใช้ได้โดยไม่ต้องซ่อนตัว (AUTO ก็ไม่ต้องซ่อนก่อน) แต่ถ้าใช้ตอนซ่อนตัวแรงขึ้น 50%']),
+  'mending-melody': aw([['radius', 'รัศมี'], ['heal', 'ฮีล'], ['time', 'เวลา / คูลดาวน์']], [
+    [10, ['วงเพลงกว้าง', 'รัศมีฮีล +2 ช่อง (5 → 7)'], ['ทำนองอุ่น', 'ฮีลแรงขึ้น +30%'], ['เพลงยาว', 'เต้นนานขึ้น 25% (20 → 25 วิ)']],
+    [12, ['วงเพลงใหญ่', 'รัศมีฮีล +3 ช่อง'], ['บทเพลงชุบชีวิต', 'ฮีลแรงขึ้น +50%'], ['พักเพลงสั้น', 'คูลดาวน์ −30%']]],
+    ['ปลดล็อกเมื่อสกิลถึง Lv.10 / 12 · ' + NOTE13, 'Lv.11–12 จาก Mending Melody Level Gem +1 · ใส่ศิลาสายฮีลได้เหมือน Mending Light (ศิลาที่ให้ผลกับคน เช่น โล่ ฟื้นต่อเนื่อง ล้างสถานะ ได้ครั้งเดียวต่อคนต่อการเต้น)']),
+};
 function awakenSection(a){
   return `<section><h2>ปลุกพลังสกิล (Awakening)</h2>
     <div class="tw"><table><tr><th>ปลด</th>${a.paths.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr>
     ${a.tiers.map(t => `<tr><td><b>Lv.${t.lv}</b></td>${t.opts.map(([th, en, fx]) => `<td><b>${esc(th)}</b> <span class="note">${esc(en)}</span><br>${esc(fx)}</td>`).join('')}</tr>`).join('')}
     </table></div>
     <ul class="plain">${a.notes.map(n => `<li class="note">${esc(n)}</li>`).join('')}</ul>
-    <p class="note">ข้อมูลจากประกาศในเกม (20 พ.ย. และ 1 ธ.ค. 2569) — วิกิทางการยังไม่มีส่วนนี้</p></section>`;
+    <p class="note">ข้อมูลจาก${esc(a.src || 'ประกาศในเกม (20 พ.ย. และ 1 ธ.ค. 2569)')} — วิกิทางการยังไม่มีส่วนนี้</p></section>`;
 }
 
 /* ---------- card stars (อัปดาวการ์ด) ----------
@@ -700,7 +760,7 @@ const CARD_STAR = {
 const PRIMARY = new Set(['STR','AGI','VIT','INT','DEX','LUK']);   // whole-number stats: the game floors the star bonus (Lich INT 2 → 2 at 5★, 3 at 10★)
 const fmtN = x => String(+x.toFixed(2));
 function cardStarSection(i){
-  const C = CARD_STAR, nums = (i.attributes || []).filter(a => typeof a.value === 'number' && a.value);
+  const C = CARD_STAR, nums = (i.attributes || []).filter(a => typeof a.value === 'number' && a.value && !FLAG_ATTR.has(a.type));
   const at = (a, s) => { const add = a.value * ((s >= 5 ? C.mainStep[5] : 0) + (s >= 10 ? C.mainStep[10] : 0)); return a.value + (PRIMARY.has(a.type) ? Math.floor(add) : add); };
   const main = nums.length ? `<div class="tw"><table><tr><th>ค่าหลัก</th><th class="num">0 ดาว</th><th class="num">5 ดาว</th><th class="num">10 ดาว</th></tr>${nums.map(a => {
       const [l] = attrShort(a.type, a.value), unit = / %$/.test(attrLabel(a.type)) ? '%' : '', sg = v => `${v > 0 ? '+' : ''}${fmtN(v)}${unit}`;
@@ -776,7 +836,7 @@ const CATS = {
       <label><input type="checkbox" data-k="far"${st.far?' checked':''}> 🏹 ตีไกล</label>`,
     match: (m, st) => (!st.el || m.element === st.el) && (!st.race || m.race === st.race) && (!st.size || m.size === st.size) && (!st.star || m.star) && (!st.boss || m.boss) && (!st.far || rangeOf(m).far),
     text: m => `${m.name} #${m.id} ${(m.spawns||[]).map(s=>s.map).join(' ')}`,
-    row: m => ({ic: img(monArt(m.id)), name: `${m.star ? '<span title="มอนดาว" style="color:var(--accent)">★</span> ' : ''}${m.boss ? '👑 ' : ''}${rangeIcon(m)}${esc(m.name)}`,
+    row: m => ({ic: img(monArt(m.id)), name: `${m.star ? `<span title="${m.star.moons ? 'มอนพระจันทร์ม่วง' : 'มอนดาว'}" style="color:var(--accent)">${tierMark(m).trim()}</span> ` : ''}${m.boss ? '👑 ' : ''}${rangeIcon(m)}${esc(m.name)}`,
       sub: `${EL[m.element]} ${m.elementLevel} · ${RACE[m.race]||m.race} · ${SIZE[m.size]||m.size}${rangeOf(m).far ? ` · ตีไกล ${m.attackRangeTiles}` : ''}`, right: `Lv.${m.level}`}),
     get: id => monById.get(id),
     detail: m => {
@@ -784,8 +844,8 @@ const CATS = {
         <h1>${m.boss ? '👑 ' : ''}${esc(m.name)}</h1>
         <div class="sub">#${m.id} · Lv.${m.level}</div>
         <div class="tags">${elTag(m.element, m.elementLevel)}<span class="tag">เผ่า ${esc(RACE[m.race]||m.race)}</span><span class="tag">ขนาด ${esc(SIZE[m.size]||m.size)}</span>
-        ${m.star ? `<span class="tag star">★ มอนดาว</span>` : ''}${m.boss ? `<span class="tag star">บอส</span>` : ''}${rangeTag(m)}</div></div></div>`;
-      if (m.star) h += `<section><h2>★ มอนดาว${m.star.stars ? ` ${m.star.stars} ดาว` : ''}</h2><p>${m.star.skillPercent && m.star.skillPercent !== 100 ? `สกิลแรง ${m.star.skillPercent}% · ` : ''}เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
+        ${m.star ? `<span class="tag star">${m.star.moons ? `🌙 มอนพระจันทร์ม่วง ${m.star.moons}` : '★ มอนดาว'}</span>` : ''}${m.boss ? `<span class="tag star">บอส</span>` : ''}${rangeTag(m)}</div></div></div>`;
+      if (m.star) h += `<section><h2>${m.star.moons ? `🌙 ${tierName(m)}` : `★ มอนดาว${m.star.stars ? ` ${m.star.stars} ดาว` : ''}`}</h2><p>${m.star.skillPercent && m.star.skillPercent !== 100 ? `สกิลแรง ${m.star.skillPercent}% · ` : ''}เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
       h += weaknessTable(m);
       const st = m.stats || {};
       h += `<section><h2>ค่าสถานะ</h2><div class="kv">
@@ -795,11 +855,12 @@ const CATS = {
         <div><span>DEF</span><b>${m.def}</b></div><div><span>MDEF</span><b>${m.mdef}</b></div><div><span>HIT</span><b>${m.hit}</b></div><div><span>FLEE</span><b>${m.flee}</b></div>
         <div><span>ระยะโจมตี</span><b>${m.attackRangeTiles} ช่อง</b></div><div><span>หน่วงการโจมตี</span><b>${m.attackDelayMs} ms</b></div>
         <div><span>ความเร็วเดิน</span><b>${m.walkSpeed}</b></div><div><span>ระยะไล่</span><b>${m.chaseRangeTiles} ช่อง</b></div>
+        ${m.block ? `<div><span>บล็อก</span><b>${m.block}%</b></div>` : ''}${m.critCut ? `<div><span>ลดดาเมจคริที่ได้รับ</span><b>${m.critCut}%</b></div>` : ''}${m.statusImmune?.length ? `<div><span>ไม่ติด</span><b>${esc(m.statusImmune.map(x => ({stun:'มึน', freeze:'แช่แข็ง', silence:'ใบ้'})[x] || x).join(', '))}</b></div>` : ''}
         ${m.penetration ? `<div><span>เจาะเกราะ</span><b>${m.penetration}%</b></div>` : ''}${m.blockPierce ? `<div><span>ทะลวงบล็อก</span><b>${m.blockPierce}</b></div>` : ''}
         ${m.damageReduction ? `<div><span>ลดดาเมจ</span><b>${esc(typeof m.damageReduction === 'object' ? JSON.stringify(m.damageReduction) : m.damageReduction)}</b></div>` : ''}
         ${Object.entries(st).map(([k,v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}
       </div></section>`;
-      if (m.skills?.length) h += `<section><h2>สกิล</h2><div class="tw"><table><tr><th>สกิล</th><th>ประเภท</th><th>ธาตุ</th><th class="num">ระยะ</th><th class="num">ดาเมจ</th><th class="num">ร่าย / คูลดาวน์</th></tr>${m.skills.map(s => `<tr><td>${esc(s.name)}</td><td>${s.kind === 'magic' ? 'เวท' : esc(s.kind)}${s.area ? ` <span class="note">${esc(s.area)}${s.radiusTiles ? ` r${s.radiusTiles}` : ''}</span>` : ''}</td><td>${s.element ? elTag(s.element) : ''}</td><td class="num">${s.rangeTiles ?? ''}</td><td class="num">${s.hitPercent ?? ''}%${s.hits > 1 ? ` ×${s.hits}` : ''}</td><td class="num">${(s.castMs||0)/1000} / ${(s.cooldownMs||0)/1000} วิ</td></tr>`).join('')}</table></div></section>`;
+      if (m.skills?.length) h += `<section><h2>สกิล</h2><div class="tw"><table><tr><th>สกิล</th><th>ประเภท</th><th>ธาตุ</th><th class="num">ระยะ</th><th class="num">ดาเมจ</th><th class="num">ร่าย / คูลดาวน์</th><th>ผลติด</th></tr>${m.skills.map(s => `<tr><td>${esc(s.name)}</td><td>${s.kind === 'magic' ? 'เวท' : esc(s.kind)}${s.area ? ` <span class="note">${esc(s.area)}${s.radiusTiles ? ` r${s.radiusTiles}` : ''}</span>` : ''}</td><td>${s.element ? elTag(s.element) : ''}</td><td class="num">${s.rangeTiles ?? ''}</td><td class="num">${s.hitPercent ?? ''}%${s.hits > 1 ? ` ×${s.hits}` : ''}</td><td class="num">${(s.castMs||0)/1000} / ${(s.cooldownMs||0)/1000} วิ</td><td>${esc(skFx(s))}</td></tr>`).join('')}</table></div></section>`;
       const sp = new Map(); for (const s of m.spawns||[]) { const x = sp.get(s.mapId) || {count:0, fixed:false}; x.count += s.count||0; x.fixed ||= s.fixed; sp.set(s.mapId, x); }
       if (sp.size) h += `<section><h2>พบที่</h2><ul class="plain">${[...sp].map(([id,x]) => `<li>${mapLink(id)} <span class="note">${x.fixed ? 'จุดตายตัว' : ''} ${x.count} ตัว</span></li>`).join('')}</ul></section>`;
       if (m.drops?.length) h += `<section><h2>ของดรอป</h2><div class="tw"><table><tr><th>ไอเทม</th><th class="num">โอกาส</th><th class="num">จำนวน</th></tr>${[...m.drops].sort((a,b)=>b.chance-a.chance).map(d => `<tr><td>${itemLink(d.itemId)}</td><td class="num">${pct(d.chance)}</td><td class="num">${d.min === d.max ? '×' + d.min : `×${d.min}-${d.max}`}</td></tr>`).join('')}</table></div></section>`;
@@ -814,26 +875,32 @@ const CATS = {
       <label><input type="checkbox" data-k="boss"${st.boss?' checked':''}> มีบอส</label>`,
     match: (m, st) => (!st.star || m.star) && (!st.boss || m.boss),
     text: m => `${m.name} ${m.id} ${m.list.map(x=>x.m.name).join(' ')}`,
-    row: m => ({ic: m.list[0] ? img(monArt(m.list[0].m.id)) : '', name: `${m.star ? '<span style="color:var(--accent)">★</span> ' : ''}${esc(m.name)}`,
+    row: m => ({ic: m.list[0] ? img(monArt(m.list[0].m.id)) : '', name: `${m.star ? `<span style="color:var(--accent)">${tierMark(m).trim()}</span> ` : ''}${esc(m.name)}`,
       sub: `${m.list.length} ชนิด · ${[...new Set(m.list.map(x=>EL[x.m.element]))].join(' ')}${(d => d.verdict ? ` · ${d.all >= 65 ? 'โดนเวท' : d.all <= 35 ? 'โดนกาย' : 'กาย+เวท'}` : '')(dmgMix(m))}`, right: m.min === m.max ? `Lv.${m.min}` : `Lv.${m.min}–${m.max}`}),
     get: id => mapById.get(id),
     detail: mp => {
-      let h = `<div class="dh"><div><h1>${mp.star ? '★ ' : ''}${esc(mp.name)}</h1>
+      let h = `<div class="dh"><div><h1>${tierMark(mp)}${esc(mp.name)}</h1>
         <div class="sub">มอนเลเวล ${mp.min === mp.max ? mp.min : `${mp.min}–${mp.max}`} · ${mp.list.length} ชนิด</div>
-        <div class="tags">${mp.star ? `<span class="tag star">★ แผนที่ดาว</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
-      if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
+        <div class="tags">${mp.star ? `<span class="tag star">${mp.moons ? `🌙 ${tierName(mp)}` : '★ แผนที่ดาว'}</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
+      if (mp.moons) { const x = mp.list.map(x => x.m).find(m => m.star?.moons && !m.boss) || {}, st = x.star || {};
+        h += `<section><h2>🌙 ${tierName(mp)}</h2><p>ระดับใหม่ที่โหดกว่าแผนที่ 2 ดาว: มอนทั่วไป เลือด x${st.hpMultiplier ?? '?'} · สกิลแรง ${st.skillPercent ?? '?'}% · ATK / MATK x1.5 · ตีเร็วขึ้น 30% · ลดดาเมจที่ได้รับ ${x.damageReduction ?? st.reduction ?? '?'}% · บล็อก ${x.block ?? '?'}% · ลดดาเมจคริที่ได้รับ ${x.critCut ?? '?'}%${x.penetration ? ` · เจาะเกราะ ${x.penetration}%` : ''} · ไม่ติดมึน · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที</p>
+          <p>ดรอปเพิ่ม: Mighty Stone Fragment 0.07% · Rune Forge Fragment 0.03% · Prism Enchant Rune 0.01% · มอน 200 ตัว เกิดใหม่ 7 วิ · แนะนำให้มาเป็นปาร์ตี้ · แชแนลใหม่เปิดเมื่อมีผู้เล่น 14 คน แชแนลละไม่เกิน 15 คน</p>
+          <p class="note">จากประกาศอัปเดต 13 ธ.ค. 2569 (ATK / MATK x1.5 และตีเร็ว 30% เป็นค่าจากประกาศ ตัวเลขอื่นจากข้อมูลมอน)</p></section>`; }
+      else if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
         h += `<section><p>แผนที่มีดาว${st.stars ? ` ${st.stars} ดาว` : ''}: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
       if (DAILY_TYPE.has(mp.id)) h += `<section><h2>ประเภทดาเมจประจำวัน</h2><p>แผนที่นี้ (เนินทรายแผดเผา · พีระมิดจมทราย · แกนลาวา) แต่ละวันมอนรับดาเมจเต็มจาก<b>ประเภทเดียว</b>: ตีใกล้ / ตีไกล / เวท ประเภทอื่นขึ้น Miss รวมถึงนก ศิลาอาวุธ และสกิลที่ออกเอง (นับตามสายของผู้ตี) · สลับทุกวัน 06:00 น. ทุกวันแต่ละสายมีแผนที่ของตัวเองหนึ่งแผนที่ · ดูป้ายข้างชื่อแผนที่บนแผนที่โลก (ชี้เมาส์ดูของพรุ่งนี้) · บอส MVP รับดาเมจเต็มทุกประเภท</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
-      if (mp.id === 'w3_ash_fields') h += `<section><h2>ชุดสมุดการ์ด "ทุ่งลาวาดำ"</h2><p>ลงสมุดครบ 4 ใบ (Cinder Hound, Basalt Rhino, Ash Shaman, Lava Drake) ได้ <b>LUK +2, INT +1, ร่ายเร็วขึ้น 2%</b> · มอนในแผนที่ 200 ตัว เกิดใหม่ 7 วิ</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
+      if (MAP_NOTE[mp.id]) h += `<section><h2>จุดสังเกต</h2><p>${MAP_NOTE[mp.id]}</p><p class="note">จากประกาศอัปเดต 13 ธ.ค. 2569</p></section>`;
+      const cs = CARD_SET[mp.id];
+      if (cs) h += `<section><h2>ชุดสมุดการ์ด "${esc(mp.name)}"</h2><p>ลงสมุดครบ 4 ใบ${cs.cards ? ` (${cs.cards.join(', ')})` : ''} ได้ <b>${cs.bonus}</b>${cs.more ? ` · ${cs.more}` : ''}</p><p class="note">จากประกาศอัปเดต ${cs.date}</p></section>`;
       const pr = PRESSURE[continentOf(mp.id)];
       if (pr) h += `<section><h2>แรงกดดันทวีปที่ ${continentOf(mp.id)}</h2><p>ดีบัฟติดตัวตลอดเวลาที่อยู่ในแผนที่ของทวีปนี้: ${pr.join(' · ')}</p>
         <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p></section>`;
       const dm = dmgMix(mp);
       if (dm.verdict) h += `<section><h2>โดนดาเมจแบบไหน: กายภาพหรือเวท</h2>
         <p><b>${dm.verdict}</b> — ตีปกติ: เวท ${dm.atkMag}% · กายภาพ ${100 - dm.atkMag}%${dm.skMag != null ? ` · สกิลมอน: เวท ${dm.skMag}% · กายภาพ ${100 - dm.skMag}%` : ''}</p>
-        ${dm.skills.length ? `<div class="tw"><table><tr><th>มอนสเตอร์</th><th>สกิล</th><th>ประเภท</th><th>ธาตุ</th><th class="num">ระยะ</th><th class="num">ดาเมจ</th><th class="num">ร่าย / คูลดาวน์</th><th>ผลติด</th></tr>${dm.skills.map(s => `<tr><td><a class="mini" href="#monsters/${s.mon.id}">${img(monArt(s.mon.id))}${esc(s.mon.name)}</a></td><td>${esc(s.name)}</td><td>${s.mag ? 'เวท' : 'กายภาพ'}</td><td>${s.element ? elTag(s.element) : ''}</td><td class="num">${s.rangeTiles ?? ''}</td><td class="num">${s.hitPercent ?? ''}%${s.hits > 1 ? ` ×${s.hits}` : ''}</td><td class="num">${(s.castMs || 0) / 1000} / ${(s.cooldownMs || 0) / 1000} วิ</td><td>${[s.stunMs ? `มึน ${s.stunMs / 1000} วิ` : '', s.slowPercent ? `ช้า ${s.slowPercent}% ${(s.slowMs || 0) / 1000} วิ` : ''].filter(Boolean).join(' · ')}</td></tr>`).join('')}</table></div>` : ''}
+        ${dm.skills.length ? `<div class="tw"><table><tr><th>มอนสเตอร์</th><th>สกิล</th><th>ประเภท</th><th>ธาตุ</th><th class="num">ระยะ</th><th class="num">ดาเมจ</th><th class="num">ร่าย / คูลดาวน์</th><th>ผลติด</th></tr>${dm.skills.map(s => `<tr><td><a class="mini" href="#monsters/${s.mon.id}">${img(monArt(s.mon.id))}${esc(s.mon.name)}</a></td><td>${esc(s.name)}</td><td>${s.mag ? 'เวท' : 'กายภาพ'}</td><td>${s.element ? elTag(s.element) : ''}</td><td class="num">${s.rangeTiles ?? ''}</td><td class="num">${s.hitPercent ?? ''}%${s.hits > 1 ? ` ×${s.hits}` : ''}</td><td class="num">${(s.castMs || 0) / 1000} / ${(s.cooldownMs || 0) / 1000} วิ</td><td>${esc(skFx(s))}</td></tr>`).join('')}</table></div>` : ''}
         <p class="note">นับมอนตามจำนวนที่เกิดในแผนที่ ไม่นับบอส · "เน้นกันเวท" = เวท 65% ขึ้นไป (เฉลี่ยตีปกติกับสกิล) → MDEF / ลดดาเมจเวท · "เน้นกันกาย" = กายภาพ 65% ขึ้นไป → DEF / ลดดาเมจประชิด · ลดดาเมจทั่วไปรวมทุกแหล่งไม่เกิน ${DR_CAP}%</p></section>`;
-      h += `<section><h2>มอนสเตอร์ในแผนที่</h2><div class="tw"><table><tr><th>มอนสเตอร์</th><th class="num">Lv</th><th class="num">HP</th><th class="num">EXP</th><th>ธาตุ</th><th>เผ่า</th><th>ขนาด</th><th>ตี</th></tr>${mp.list.map(({m, count}) => `<tr><td>${m.star ? '★ ' : ''}${m.boss ? '👑 ' : ''}${rangeIcon(m)}<a class="mini" href="#monsters/${m.id}">${img(monArt(m.id))}${esc(m.name)}</a></td><td class="num">${m.level}</td><td class="num">${num(m.hp)}</td><td class="num">${num(m.exp)}</td><td>${elTag(m.element, m.elementLevel)}</td><td>${esc(RACE[m.race]||m.race)}</td><td>${esc(SIZE[m.size]||m.size)}</td><td>${m.magicAttack ? 'เวท' : 'กายภาพ'} <span class="note">${m.attackRangeTiles} ช่อง</span> ${rangeTag(m)}</td></tr>`).join('')}</table></div><p class="note">🏹 ตีไกล = ตีปกติได้ตั้งแต่ ${FAR} ช่อง · ↗ สกิลไกล = ตีปกติประชิด แต่มีสกิลถึงไกล (ชี้ที่ป้ายเพื่อดูชื่อสกิล)</p></section>`;
+      h += `<section><h2>มอนสเตอร์ในแผนที่</h2><div class="tw"><table><tr><th>มอนสเตอร์</th><th class="num">Lv</th><th class="num">HP</th><th class="num">EXP</th><th>ธาตุ</th><th>เผ่า</th><th>ขนาด</th><th>ตี</th></tr>${mp.list.map(({m, count}) => `<tr><td>${tierMark(m)}${m.boss ? '👑 ' : ''}${rangeIcon(m)}<a class="mini" href="#monsters/${m.id}">${img(monArt(m.id))}${esc(m.name)}</a></td><td class="num">${m.level}</td><td class="num">${num(m.hp)}</td><td class="num">${num(m.exp)}</td><td>${elTag(m.element, m.elementLevel)}</td><td>${esc(RACE[m.race]||m.race)}</td><td>${esc(SIZE[m.size]||m.size)}</td><td>${m.magicAttack ? 'เวท' : 'กายภาพ'} <span class="note">${m.attackRangeTiles} ช่อง</span> ${rangeTag(m)}</td></tr>`).join('')}</table></div><p class="note">🏹 ตีไกล = ตีปกติได้ตั้งแต่ ${FAR} ช่อง · ↗ สกิลไกล = ตีปกติประชิด แต่มีสกิลถึงไกล (ชี้ที่ป้ายเพื่อดูชื่อสกิล)</p></section>`;
       h += pickSection(mp) + `<section><h2>ใช้ธาตุไหนฟาร์มดี</h2>
           <p class="note">ตัวคูณดาเมจต่อมอนที่เลือกไว้ · "เฉลี่ย" คิดถ่วงตาม HP สมมติว่ามอนทุกชนิดเกิดเท่ากัน · มี x0 = มีตัวที่ตีไม่เข้า</p>
           <div id="el-out"></div></section>`;
@@ -1035,7 +1102,7 @@ const hideTip = () => { clearTimeout(tipTimer); tipEl.style.display = 'none'; };
 function tipHtml({cat, x}){
   if (cat === 'monsters') {
     const m = x;
-    return `<div class="th">${img(monArt(m.id))}<div><b>${m.star ? '★ ' : ''}${m.boss ? '👑 ' : ''}${esc(m.name)}</b><span class="note">Lv.${m.level}</span></div></div>
+    return `<div class="th">${img(monArt(m.id))}<div><b>${tierMark(m)}${m.boss ? '👑 ' : ''}${esc(m.name)}</b><span class="note">Lv.${m.level}</span></div></div>
       <div class="tags" style="margin:0">${elTag(m.element, m.elementLevel)}<span class="tag">${esc(RACE[m.race]||m.race)}</span><span class="tag">${esc(SIZE[m.size]||m.size)}</span>${rangeTag(m)}</div>
       <div class="kvs"><span>HP</span><b>${num(m.hp)}</b><span>EXP</span><b>${num(m.exp)}</b><span>ตี</span><b>${m.magicAttack ? 'เวท' : 'กายภาพ'} ${m.attackRangeTiles} ช่อง</b></div>`;
   }
