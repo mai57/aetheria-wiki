@@ -1100,7 +1100,7 @@ const CATS = {
             <label>เพิ่มต่อขั้นตีบวก <input type="number" step="any" id="stc-s" placeholder="ไม่รู้ก็เว้นไว้" style="width:110px"></label>
             <span class="note">= ค่าขั้นถัดไป − ค่าขั้นนี้ ในรายการตีบวก (ที่เลเวลศิลาตอนนี้) · เว้นว่าง = ใช้สูตร A/B/C ตามด้านล่าง</span></div>
           <div id="stc-out"></div>
-          <p class="note">สูตร: ค่าหลัก = (ค่าสุ่ม + ขั้นตีบวก × ค่าเพิ่มต่อขั้น) × ตัวคูณเลเวล (Lv.1–${STONE_MAXLV}: +${PER_LV}% ต่อเลเวล · Lv.${STONE_MAXLV + 1} ขึ้นไป: +${EXT_PER}% ต่อเลเวล เช่น Lv.7 = ×${lvMul(7).toFixed(2)}) — ตีบวกเพิ่มเท่ากันทุกขั้น และเลเวลคูณทับค่าที่ตีบวกแล้ว · ตีบวกเพิ่มขั้นละเท่าไรมี 3 สูตรที่ตรงกับในเกม: <b>A</b> = 12.5% ของค่าสูงสุดระดับธรรมดา (ศิลาธรรมดาทุกก้อน, Trauma, Arcane Flow) · <b>C</b> = 7.5% ของค่าสูงสุดระดับธรรมดา (Mirage, Berserk, Executioner, Brutality) · <b>B</b> = % ของค่าสูงสุดของระดับนั้น หายาก 5% / มหากาพย์ ~2% (Cooldown Recovery, Multistrike) · ศิลาชนิดอื่นเลือกสูตรที่ทำให้ค่าสุ่มอยู่ในช่วงของระดับ</p></section>`;
+          <p class="note">สูตร: ค่าหลัก = (ค่าสุ่ม + ขั้นตีบวก × ค่าเพิ่มต่อขั้น) × ตัวคูณเลเวล (Lv.1–${STONE_MAXLV}: +${PER_LV}% ต่อเลเวล · Lv.${STONE_MAXLV + 1} ขึ้นไป: +${EXT_PER}% ต่อเลเวล เช่น Lv.7 = ×${lvMul(7).toFixed(2)}) — ตีบวกเพิ่มเท่ากันทุกขั้น และเลเวลคูณทับค่าที่ตีบวกแล้ว · ตีบวกเพิ่มขั้นละเท่าไรมี 3 สูตรที่ตรงกับในเกม: <b>A</b> = 12.5% ของค่าสูงสุดระดับธรรมดา (ศิลาธรรมดาทุกก้อน, Trauma, Arcane Flow) · <b>C</b> = 7.5% ของค่าสูงสุดระดับธรรมดา (Mirage, Berserk, Executioner, Brutality) · <b>B</b> = % ของค่าสูงสุดของระดับนั้น หายาก 5% / มหากาพย์ ~2% (Cooldown Recovery, Multistrike) · <b>F</b> = เพิ่มเท่ากันทุกระดับ ขั้นละ 0.5 (Efficacy · Cooldown Recovery · Second Wind) · ศิลาชนิดอื่นเลือกสูตรที่ทำให้ค่าสุ่มอยู่ในช่วงของระดับ</p></section>`;
       }
       if (s.requires) h += `<section><h2>ใช้กับ</h2>${generic(s.requires)}</section>`;
       const tip = STONE_TOOLTIP[s.id], conds = [...(s.conditions || [])];
@@ -1348,8 +1348,17 @@ $('#detail').addEventListener('click', e => {
 const REFINE_B = {common:0.125, rare:0.05, epic:0.02, legendary:0.008};
 // variant stones: main value = normal value × f (whole value incl. refine — fits a rare Flurry ✦ at Lv.5 +5 = 333.4)
 const varF = st => { const v = VARS.get(st.id), f = v && VARIANT[v.id]?.f; return f && f !== 1 ? f : 0; };   // 0 = no toggle (unknown, or same value as normal)
+// F: the same fixed amount every step at every tier. Efficacy (17 Dec 2026 tooltips, rolls are whole numbers):
+//    common +5 Lv.5 = 9.9 = (6 + 5×0.5)×1.16 · rare +5 Lv.5 = 13.3 = (9 + 5×0.5)×1.16 — rule A (0.75) can't reach 9.9 with any common roll.
+//    Cooldown Recovery's rare ladder is 0.5 per step too; it and Second Wind have Efficacy's exact ranges, so the other tiers are assumed the same.
+const REFINE_FIXED = {
+  efficacy: {step:0.5, sure:['common', 'rare'], src:'ยืนยันกับ tooltip ในเกม: ธรรมดา +5 Lv.5 = 9.9 · หายาก +5 Lv.5 = 13.3'},
+  'cooldown-recovery': {step:0.5, sure:['rare'], src:'ระดับหายากยืนยันกับรายการตีบวกในเกม'},
+  'second-wind': {step:0.5, sure:[], src:''},
+};
+const FIXED_GUESS = 'ระดับนี้ยังไม่ได้ยืนยัน คาดว่าขั้นละ 0.5 เหมือน Efficacy ระดับธรรมดาและหายาก (ช่วงค่าเท่ากัน)';
 const REFINE_KNOWN = {trauma:'A', 'arcane-flow':'A', 'cooldown-recovery':'B', multistrike:'B', brutality:'C', mirage:'C', berserk:'C', executioner:'C'};
-const refineStep = (st, tier, rule) => rule === 'A' || rule === 'C' ? (rule === 'A' ? 0.125 : 0.075) * (st.tiers.find(t => t.tier === 'common') || tier).main[1] : (REFINE_B[tier.tier] ?? 0.125) * tier.main[1];
+const refineStep = (st, tier, rule) => rule === 'F' ? REFINE_FIXED[st.id].step : rule === 'A' || rule === 'C' ? (rule === 'A' ? 0.125 : 0.075) * (st.tiers.find(t => t.tier === 'common') || tier).main[1] : (REFINE_B[tier.tier] ?? 0.125) * tier.main[1];
 const RULE_TXT = {A:'ขั้นละ 12.5% ของค่าสูงสุดระดับธรรมดา', C:'ขั้นละ 7.5% ของค่าสูงสุดระดับธรรมดา', B:'ขั้นละ % ของค่าสูงสุดของระดับนี้ (ธรรมดา 12.5 · หายาก 5 · มหากาพย์ ~2 · ตำนาน ~0.8)'};
 $('#detail').addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (j) document.getElementById(j.dataset.jump)?.scrollIntoView({behavior:'smooth', block:'start'}); });
 $('#detail').addEventListener('input', e => {
@@ -1361,8 +1370,10 @@ $('#detail').addEventListener('input', e => {
   const lf = l => lvMul(l) * vf, tier = st.tiers.find(t => t.tier === $('#stc-t').value) || st.tiers[0];
   const typed = +$('#stc-s').value > 0;
   const fits = step1 => { const roll = v / lf(L) - R * step1; return roll >= tier.main[0] - 0.6 && roll <= tier.main[1] + 0.6; };
-  let rule = REFINE_KNOWN[st.id], why;
-  if (tier.tier === 'common') { rule = 'A'; why = 'ยืนยันกับศิลาระดับธรรมดา 4 ก้อน'; }
+  const fx = REFINE_FIXED[st.id], fxSure = !!fx && fx.sure.includes(tier.tier);
+  let rule = fx ? 'F' : REFINE_KNOWN[st.id], why;
+  if (fx) why = fxSure ? fx.src : FIXED_GUESS;
+  else if (tier.tier === 'common') { rule = 'A'; why = 'ยืนยันกับศิลาระดับธรรมดา 4 ก้อน'; }
   else if (rule) why = 'ยืนยันกับรายการ/ค่าในเกมของศิลาชนิดนี้แล้ว';
   else if (R > 0) {
     const ok = ['A', 'C', 'B'].filter(r => fits(refineStep(st, tier, r)));
@@ -1377,9 +1388,9 @@ $('#detail').addEventListener('input', e => {
   const vHint = (() => { if (vx || inRange || !varF(st)) return false;
     const f2 = varF(st), lv2 = lvMul(L), s2 = typed ? +$('#stc-s').value / (lv2 * f2) : step1, r2 = v / (lv2 * f2) - R * s2;
     return r2 >= tier.main[0] - 0.6 && r2 <= tier.main[1] + 0.6; })();
-  const sure = typed || tier.tier === 'common' || REFINE_KNOWN[st.id];
+  const sure = typed || (fx ? fxSure : tier.tier === 'common' || REFINE_KNOWN[st.id]);
   const alt = !sure && Math.abs(step2 - step1) > 1e-9 ? (() => { const r2 = v / lf(L) - R * step2; return ` <span class="note">· ถ้าเป็นสูตร ${other}: ${R > 0 ? `ค่าสุ่ม ${r2.toFixed(1)}${fits(step2) ? ' (ก็อยู่ในช่วง)' : ' (ไม่อยู่ในช่วง)'}` : `Lv.${STONE_MAXLV} +5 = ${((r2 + 5 * step2) * lf(STONE_MAXLV)).toFixed(1)}`}</span>`; })() : '';
-  out.innerHTML = `<p class="note">ค่าสุ่มเริ่มต้น (Lv.1, +0) ≈ <b>${roll.toFixed(1)}</b> ${inRange ? `อยู่ในช่วงระดับ${esc(RARITY[tier.tier])} (${tier.main.join('–')}) ✓` : `<span style="color:var(--warn)">ไม่อยู่ในช่วงระดับ${esc(RARITY[tier.tier])} (${tier.main.join('–')}) — ${typed ? 'เช็กระดับหรือตัวเลขที่ใส่' : 'ใส่ "เพิ่มต่อขั้น" จากรายการตีบวกในเกม'}</span>`} · ${typed ? 'ใช้ค่าเพิ่มต่อขั้นที่ใส่' : `สูตร ${rule}: ${RULE_TXT[rule]} = ${(step1 * lf(L)).toFixed(2)} ต่อขั้นที่ Lv.${L} ${sure ? `(${why})` : `<span style="color:var(--warn)">(${why} — ถ้ามีรายการตีบวกในเกม ใส่ "เพิ่มต่อขั้น" จะแม่นกว่า)</span>`}`}${alt}${vx ? ` · ✦ แปรผัน: ค่าทั้งหมด ×${vf}` : ''}${vHint ? ` <span style="color:var(--warn)">· ศิลานี้น่าจะเป็น ✦ แปรผัน — ติ๊กช่อง "✦ แปรผัน" แล้วค่าสุ่มจะอยู่ในช่วง</span>` : ''}</p>
+  out.innerHTML = `<p class="note">ค่าสุ่มเริ่มต้น (Lv.1, +0) ≈ <b>${roll.toFixed(1)}</b> ${inRange ? `อยู่ในช่วงระดับ${esc(RARITY[tier.tier])} (${tier.main.join('–')}) ✓` : `<span style="color:var(--warn)">ไม่อยู่ในช่วงระดับ${esc(RARITY[tier.tier])} (${tier.main.join('–')}) — ${typed ? 'เช็กระดับหรือตัวเลขที่ใส่' : 'ใส่ "เพิ่มต่อขั้น" จากรายการตีบวกในเกม'}</span>`} · ${typed ? 'ใช้ค่าเพิ่มต่อขั้นที่ใส่' : `สูตร ${rule}: ${rule === 'F' ? `ขั้นละ ${fx.step} เท่ากันทุกระดับ` : RULE_TXT[rule]} = ${(step1 * lf(L)).toFixed(2)} ต่อขั้นที่ Lv.${L} ${sure ? `(${why})` : `<span style="color:var(--warn)">(${why} — ถ้ามีรายการตีบวกในเกม ใส่ "เพิ่มต่อขั้น" จะแม่นกว่า)</span>`}`}${alt}${vx ? ` · ✦ แปรผัน: ค่าทั้งหมด ×${vf}` : ''}${vHint ? ` <span style="color:var(--warn)">· ศิลานี้น่าจะเป็น ✦ แปรผัน — ติ๊กช่อง "✦ แปรผัน" แล้วค่าสุ่มจะอยู่ในช่วง</span>` : ''}</p>
     <div class="tw"><table><tr><th>เลเวล \ ตีบวก</th>${[0,1,2,3,4,5].map(r => `<th class="num">+${r}</th>`).join('')}</tr>
     ${Array.from({length:Math.max(L, EXT.maxByTier?.[tier.tier] ?? STONE_MAXLV)}, (_, i) => i + 1).map(l => `<tr><td>Lv.${l}</td>${[0,1,2,3,4,5].map(r => `<td class="num"${l === L && r === R ? ' style="background:var(--accent-soft);font-weight:700"' : ''}>${val(l, r).toFixed(1)}</td>`).join('')}</tr>`).join('')}</table></div>`;
 });
