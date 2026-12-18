@@ -238,7 +238,7 @@ const MAPS = [...mapsById.values()].map(x => {
   const ms = [...x.mons.values()].map(v => v.m);
   const normal = ms.filter(m => !m.boss);
   const lv = (normal.length ? normal : ms).map(m => m.level);
-  return {...x, list:[...x.mons.values()].sort((a,b)=>a.m.level-b.m.level), min:Math.min(...lv), max:Math.max(...lv), star:ms.some(m=>m.star), moons:Math.max(0, ...ms.map(m => m.star?.moons || 0)), boss:ms.some(m=>m.boss)};
+  return {...x, list:[...x.mons.values()].sort((a,b)=>a.m.level-b.m.level), min:Math.min(...lv), max:Math.max(...lv), star:ms.some(m=>m.star), stars:Math.max(0, ...ms.map(m => m.star ? m.star.stars || 1 : 0)), moons:Math.max(0, ...ms.map(m => m.star?.moons || 0)), boss:ms.some(m=>m.boss)};
 }).sort((a,b) => a.min - b.min || a.max - b.max);
 const mapById = new Map(MAPS.map(m => [m.id, m]));
 // card-book set bonuses are not in wiki-data: from the patch notes
@@ -298,8 +298,11 @@ const dmgMix = mp => {
 // continent pressure: every map of a deeper continent debuffs the player (read from the in-game buff tooltip, 2 Dec 2026)
 const PRESSURE = {3: ['ATK −10%', 'MATK −10%', 'สเตตัสทุกตัว −5 (ไม่ต่ำกว่า 1)', 'ลดความเสียหายที่ได้รับ −5%', 'อัตราบล็อก −5%', 'ความเร็วเคลื่อนที่ −5%']};
 // purple-moon maps (13 Dec 2026): a tier above 2-star maps; monsters carry star.moons
-const tierMark = x => x.moons || x.star?.moons ? '🌙 ' : x.star ? '★ ' : '';
-const tierName = x => { const n = x.moons || x.star?.moons; return n ? `แผนที่ ${n} พระจันทร์ม่วง` : ''; };
+// the mark repeats as many times as the data says: star.stars (missing = 1, the world-2 star maps) and star.moons
+const starsOf = x => typeof x.stars === 'number' ? x.stars : x.star ? x.star.stars || 1 : 0;   // a map carries .stars, a monster .star.stars
+const moonsOf = x => x.moons || x.star?.moons || 0;
+const tierMark = x => moonsOf(x) ? '🌙'.repeat(moonsOf(x)) + ' ' : starsOf(x) ? '★'.repeat(starsOf(x)) + ' ' : '';
+const tierName = x => { const n = moonsOf(x); return n ? `แผนที่ ${n} พระจันทร์ม่วง` : starsOf(x) ? `แผนที่ ${starsOf(x)} ดาว` : ''; };
 /* status effects of a monster skill: stun / slow / silence / curse are in the data; the rest only in the 13 Dec 2026 patch notes */
 const SKILL_FX_NOTE = {'Mana Burn':'เผามานาเหลือ 20% และ SP ไม่ฟื้น 2 วิ', 'Blizzard Tempest':'แช่แข็ง', 'Chain Bind':'มึนไม่ลดตาม VIT'};
 const DEBUFF = {Curse:'สาป ลดพลังโจมตี'};
@@ -997,8 +1000,8 @@ const CATS = {
         <h1>${m.boss ? '👑 ' : ''}${esc(m.name)}</h1>
         <div class="sub">#${m.id} · Lv.${m.level}</div>
         <div class="tags">${elTag(m.element, m.elementLevel)}<span class="tag">เผ่า ${esc(RACE[m.race]||m.race)}</span><span class="tag">ขนาด ${esc(SIZE[m.size]||m.size)}</span>
-        ${m.star ? `<span class="tag star">${m.star.moons ? `🌙 มอนพระจันทร์ม่วง ${m.star.moons}` : '★ มอนดาว'}</span>` : ''}${m.boss ? `<span class="tag star">บอส</span>` : ''}${rangeTag(m)}</div></div></div>`;
-      if (m.star) h += `<section><h2>${m.star.moons ? `🌙 ${tierName(m)}` : `★ มอนดาว${m.star.stars ? ` ${m.star.stars} ดาว` : ''}`}</h2><p>${m.star.skillPercent && m.star.skillPercent !== 100 ? `สกิลแรง ${m.star.skillPercent}% · ` : ''}เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
+        ${m.star ? `<span class="tag star">${tierMark(m)}${m.star.moons ? `มอนพระจันทร์ม่วง ${m.star.moons} ดวง` : `มอนดาว ${starsOf(m)} ดาว`}</span>` : ''}${m.boss ? `<span class="tag star">บอส</span>` : ''}${rangeTag(m)}</div></div></div>`;
+      if (m.star) h += `<section><h2>${tierMark(m)}${m.star.moons ? tierName(m) : `มอนดาว ${starsOf(m)} ดาว`}</h2><p>${m.star.skillPercent && m.star.skillPercent !== 100 ? `สกิลแรง ${m.star.skillPercent}% · ` : ''}เลือด x${m.star.hpMultiplier} (ปกติ ${num(m.star.baseHp)}) · ลดดาเมจที่ได้รับ ${m.star.reduction}% · ดูดเลือดผู้เล่นในแผนที่ดาวได้ไม่เกิน ${m.star.drainCap}% ของ Max HP ต่อวินาที</p></section>`;
       h += weaknessTable(m);
       const st = m.stats || {};
       h += `<section><h2>ค่าสถานะ</h2><div class="kv">
@@ -1034,13 +1037,13 @@ const CATS = {
     detail: mp => {
       let h = `<div class="dh"><div><h1>${tierMark(mp)}${esc(mp.name)}</h1>
         <div class="sub">มอนเลเวล ${mp.min === mp.max ? mp.min : `${mp.min}–${mp.max}`} · ${mp.list.length} ชนิด</div>
-        <div class="tags">${mp.star ? `<span class="tag star">${mp.moons ? `🌙 ${tierName(mp)}` : '★ แผนที่ดาว'}</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${MAP_NOT_OPEN.has(mp.id) ? `<span class="tag">ยังไม่เปิด</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
+        <div class="tags">${mp.star ? `<span class="tag star">${tierMark(mp)}${tierName(mp)}</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${MAP_NOT_OPEN.has(mp.id) ? `<span class="tag">ยังไม่เปิด</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
       if (mp.moons) { const x = mp.list.map(x => x.m).find(m => m.star?.moons && !m.boss) || {}, st = x.star || {};
-        h += `<section><h2>🌙 ${tierName(mp)}</h2><p>ระดับใหม่ที่โหดกว่าแผนที่ 2 ดาว: มอนทั่วไป เลือด x${st.hpMultiplier ?? '?'} · สกิลแรง ${st.skillPercent ?? '?'}% · ATK / MATK x1.5 · ตีเร็วขึ้น 30% · ลดดาเมจที่ได้รับ ${x.damageReduction ?? st.reduction ?? '?'}% · บล็อก ${x.block ?? '?'}% · ลดดาเมจคริที่ได้รับ ${x.critCut ?? '?'}%${x.penetration ? ` · เจาะเกราะ ${x.penetration}%` : ''} · ไม่ติดมึน · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที</p>
+        h += `<section><h2>${tierMark(mp)}${tierName(mp)}</h2><p>ระดับใหม่ที่โหดกว่าแผนที่ 2 ดาว: มอนทั่วไป เลือด x${st.hpMultiplier ?? '?'} · สกิลแรง ${st.skillPercent ?? '?'}% · ATK / MATK x1.5 · ตีเร็วขึ้น 30% · ลดดาเมจที่ได้รับ ${x.damageReduction ?? st.reduction ?? '?'}% · บล็อก ${x.block ?? '?'}% · ลดดาเมจคริที่ได้รับ ${x.critCut ?? '?'}%${x.penetration ? ` · เจาะเกราะ ${x.penetration}%` : ''} · ไม่ติดมึน · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที</p>
           <p>ดรอปเพิ่ม: Mighty Stone Fragment 0.07% · Rune Forge Fragment 0.03% · Prism Enchant Rune 0.01% · มอน 200 ตัว เกิดใหม่ 7 วิ · แนะนำให้มาเป็นปาร์ตี้ · แชแนลใหม่เปิดเมื่อมีผู้เล่น 14 คน แชแนลละไม่เกิน 15 คน</p>
           <p class="note">จากประกาศอัปเดต 13 ธ.ค. 2569 (ATK / MATK x1.5 และตีเร็ว 30% เป็นค่าจากประกาศ ตัวเลขอื่นจากข้อมูลมอน)</p></section>`; }
       else if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
-        h += `<section><p>แผนที่มีดาว${st.stars ? ` ${st.stars} ดาว` : ''}: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
+        h += `<section><p>แผนที่มีดาว ${starsOf(mp)} ดาว: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
       if (DAILY_TYPE.has(mp.id)) h += `<section><h2>ประเภทดาเมจประจำวัน</h2><p>แผนที่นี้ (เนินทรายแผดเผา · พีระมิดจมทราย · แกนลาวา) แต่ละวันมอนรับดาเมจเต็มจาก<b>ประเภทเดียว</b>: ตีใกล้ / ตีไกล / เวท ประเภทอื่นขึ้น Miss รวมถึงนก ศิลาอาวุธ และสกิลที่ออกเอง (นับตามสายของผู้ตี) · สลับทุกวัน 06:00 น. ทุกวันแต่ละสายมีแผนที่ของตัวเองหนึ่งแผนที่ · ดูป้ายข้างชื่อแผนที่บนแผนที่โลก (ชี้เมาส์ดูของพรุ่งนี้) · บอส MVP รับดาเมจเต็มทุกประเภท</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
       if (MAP_NOTE[mp.id]) h += `<section><h2>จุดสังเกต</h2><p>${MAP_NOTE[mp.id]}</p>${MAP_NOTE_DATE[mp.id] === '' ? '' : `<p class="note">จากประกาศอัปเดต ${MAP_NOTE_DATE[mp.id] || '13 ธ.ค. 2569'}</p>`}</section>`;
       const cs = CARD_SET[mp.id];
