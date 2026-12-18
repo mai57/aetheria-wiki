@@ -247,7 +247,21 @@ const CARD_SET = {
   w3_ice_caves: {bonus:'ลดดาเมจธาตุน้ำ 1%, VIT +1, Max HP +200, วิ่งเร็วขึ้น 2%', more:'การ์ดในถ้ำมี 5 ใบ (รวม Frost Warden)', date:'13 ธ.ค. 2569'},
   w3_ghost_cave: {cards:['Grave Wisp', 'Chained Revenant', 'Wailing Banshee', 'Bone Reaper'], bonus:'กันใบ้ 5%, Max HP +200, รับดาเมจธาตุมืดลด 1%', date:'13 ธ.ค. 2569'},
 };
+// 18 Dec 2026: five 3-star maps opened; the moon maps and the crater boss are in the data but not announced yet
+const W3_18 = 'มอนแผนที่ละ 200 ตัว เกิดใหม่ทุก 7 วิ · มอนทุกตัวมีสกิลของตัวเอง (พุ่งล็อกเป้า สตัน รากไม้ล็อกขา ฮิลหมู่และเกราะขาว สะท้อนดาเมจ) · การ์ดทั้ง 4 ใบลงสมุดการ์ดได้ มีชุดสะสมประจำแผนที่ (ประกาศยังไม่บอกโบนัส) · Rune Core Shard ดรอป 0.02% · Star Shard และผลึกต้านดาว (Star Ward Crystal) ดรอป 0.01% จากมอน 2 ชนิดในแผนที่';
+const NOT_OPEN = 'ยังไม่เปิด: มีในข้อมูลเกม 18 ธ.ค. แต่ไม่อยู่ในประกาศอัปเดต ตัวเลขอาจเปลี่ยนตอนเปิดจริง';
+const MAP_NOTE_DATE = {w3_primeval_woods:'18 ธ.ค. 2569', w3_orc_woods:'18 ธ.ค. 2569', w3_lava_gorge:'18 ธ.ค. 2569', w3_ancient_tree:'18 ธ.ค. 2569', w3_ice_peaks:'18 ธ.ค. 2569',
+  w3_orc_fortress:'', w3_rift_lands:'', w3_crystal_crater:''};
+const MAP_NOT_OPEN = new Set(['w3_orc_fortress', 'w3_rift_lands', 'w3_crystal_crater']);
 const MAP_NOTE = {
+  w3_primeval_woods: W3_18 + ' · การ์ดเด่น: Spore Elder (ถุงมือ) กันใบ้ 30% หลุดใบ้แล้วไม่ติดซ้ำ 5 วิ',
+  w3_orc_woods: W3_18 + ' · การ์ดเด่น: Pine Warg (ผ้าคลุม) โดนเวทจากมอน มีโอกาสหลบเวททุกอย่าง 1 วิ',
+  w3_lava_gorge: W3_18,
+  w3_ancient_tree: W3_18 + ' · การ์ดเด่น: Grove Sage (หมวก) Max SP +1% ทุกตีบวก +2 ของหมวก',
+  w3_ice_peaks: W3_18 + ' · การ์ดเด่น: Frost Harpy (รองเท้า) ต้านเดินช้า 15%',
+  w3_orc_fortress: NOT_OPEN,
+  w3_rift_lands: NOT_OPEN,
+  w3_crystal_crater: NOT_OPEN + ' · บอส Aurelith, the Crystal Matriarch Lv.250 จุดเกิดตายตัว มี Prism Pillar อยู่ในข้อมูลด้วย (น่าจะเป็นเสาที่บอสเรียกออกมา)',
   w3_ghost_cave: 'มอนทุกตัวมีสกิลสร้างสถานะ: Grave Wisp เผามานาเหลือ 20% และ SP ไม่ฟื้น 2 วิ · Chained Revenant โซ่ตรึงมึน 0.5 วิ ไม่ลดตาม VIT · Wailing Banshee พายุหิมะแช่แข็ง · Bone Reaper เคียวใบ้และสาปลดพลังโจมตี · มอนแข็งกว่าแผนที่อื่นในโลก 3 · ธาตุศักดิ์สิทธิ์ได้เปรียบ · ของดรอปขายได้แพงกว่าแผนที่ 2 ดาวอื่น 5% · ปากถ้ำอยู่ผนังหินตะวันตกเฉียงใต้ของทุ่งผลึก',
   w3_ice_caves: 'Frost Warden 8 ตัวทั่วแผนที่ เลือดมากกว่ามอนปกติ 3 เท่า ตีปกติได้ไกล 4 ช่อง สกิลทุบพื้นรัศมี 7 ช่อง มึน 2 วิ · Frost Yeti ยิง Ice Shard แนวหน้ากว้าง 5 ยาว 14 ช่อง · ทางเข้าอยู่ทางเหนือของทุ่งลาวาดำ',
 };
@@ -257,8 +271,11 @@ const SB = DATA.skillBook;
 { const f = SB.skills.find(s => s.id === 'faith'), r = f?.rows?.find(r => r.label === 'Max HP');
   if (r && /\+200 ต่อเลเวล และ \+2%/.test(f.description || '') && /^\+202%$/.test(r.values[0]))
     f.rows.splice(f.rows.indexOf(r), 1, {label:'Max HP', values:r.values.map((_, i) => `+${(i + 1) * 200}`)}, {label:'Max HP', values:r.values.map((_, i) => `+${(i + 1) * 2}%`)}); }
-const classThai = new Map(SB.classes.map(c => [c.id, c.thai || c.name]));
-const className = new Map(SB.classes.map(c => [c.id, c.name]));
+// weapon skills (skillBook.procs, new 18 Dec 2026): skills a weapon casts on its own, listed with the class skills under their own "class"
+const WEAPON_CLS = 'weapon';
+const ALL_SKILLS = [...SB.skills, ...(SB.procs || []).map(p => ({...p, classId:WEAPON_CLS}))];
+const classThai = new Map([...SB.classes.map(c => [c.id, c.thai || c.name]), [WEAPON_CLS, 'ติดเองจากอาวุธ']]);
+const className = new Map([...SB.classes.map(c => [c.id, c.name]), [WEAPON_CLS, 'สกิลอาวุธ']]);
 
 const monLink = id => { const m = monById.get(String(id)); return m ? `<a class="mini" href="#monsters/${m.id}">${img(monArt(m.id))}${esc(m.name)}</a> <span class="note">Lv.${m.level}</span>` : `#${id}`; };
 const itemLink = id => { const i = itemById.get(String(id)); if (!i) return `#${id}`; const cat = i.type === 'Card' ? 'cards' : 'items'; return `<a class="mini r-${i.rarity}" href="#${cat}/${i.id}">${img(itemIcon(i.id))}${esc(i.name)}</a>`; };
@@ -847,7 +864,20 @@ const AWAKEN = {'fire-bolt': lanceAwaken('fire'), 'cold-bolt': lanceAwaken('fros
     [12, ['ประทับมรณะ', 'กัดเป้าเดิมแรงขึ้นครั้งละ 6% สูงสุด 60%'], ['ตรึงเงา', 'ผู้เล่นที่โดนเดินไม่ได้ 1 วิ (คนเดิมทุก 8 วิ)'], ['เขี้ยวพิษ', 'มอนที่โดนมีโอกาส 30% ติดพิษ 5 วิ']],
     [15, ['มัจจุราชเงา', 'ดาเมจ +100% คูลดาวน์ +50% · ตีบอส คริแรงขึ้น 30%'], ['กัดเงา', 'ผู้เล่นที่โดนมองไม่เห็นเราจากระยะเกิน 3 ช่อง 3 วิ'], ['เงาล่าฝูง', 'ดาเมจ +60% ฆ่าได้แล้วกัดมอนตัวถัดไปในระยะ 5 ช่องฟรี 1 ครั้ง']]],
     ['ปลดล็อกเมื่อสกิลถึง Lv.5 / 12 / 15 · ' + NOTE13 + ' · ทำใหม่ทั้งชุด 13 ธ.ค. 2569: ตัวเลือกเดิมย้ายไปเป็นตัวใหม่ในตำแหน่งเดียวกัน',
-     'ตั้งแต่ Lv.12 ทุกตัวเลือกใช้ได้โดยไม่ต้องซ่อนตัว (AUTO ก็ไม่ต้องซ่อนก่อน) แต่ถ้าใช้ตอนซ่อนตัวแรงขึ้น 50%']),
+     'ตั้งแต่ Lv.12 ทุกตัวเลือกใช้ได้โดยไม่ต้องซ่อนตัว (AUTO ก็ไม่ต้องซ่อนก่อน) แต่ถ้าใช้ตอนซ่อนตัวแรงขึ้น 50%', 'กัดจากที่ซ่อน: ซ่อนหนึ่งครั้งกัดได้ 3 ครั้ง ครั้งที่ 3 ปรากฏตัว · กัดโดนผู้เล่นฝ่ายตรงข้ามปรากฏตัวทันที · Vanish กับ Shadow Walk ใช้ซ้อนกันไม่ได้ กดสกิลเดิมซ้ำเพื่อออกจากการซ่อน (18 ธ.ค. 2569)']),
+  /* weapon skills (18 Dec 2026 patch text): only the names and short effects were posted, no unlock levels */
+  'proc-starfall': aw([['p1', 'ทาง 1'], ['p2', 'ทาง 2'], ['p3', 'ทาง 3']], [
+    ['ขั้น 1', ['ฝนดาวถี่', 'โอกาสติด +5% และแรงขึ้นตามจำนวนมอนในวง'], ['ดาวล่ายักษ์', 'ใส่บอส +40%'], ['พลังดาวตก', 'ดาเมจ +40%']],
+    ['ขั้น 2', ['ฝนดาวแผ่กว้าง', 'ดาวตกกว้างขึ้น (ประกาศไม่บอกตัวเลข)'], ['ดาวรวมศูนย์', 'เป้าเดียว +150%'], ['ดาวตกหนัก', 'ดาเมจ +30%']],
+    ['ขั้น 3', ['ดาวตกยักษ์', 'ประกาศบอกแค่ชื่อ'], ['ห่าดาวซ้ำ', 'โอกาส 30% ตกซ้ำเต็มแรง'], ['พายุดาว', 'ดาวตก +1 ลูก ดาเมจ +20%']]],
+    ['สกิลที่ติดจากอาวุธ Starfall Core · ขั้น 1–3 เลือกได้ขั้นละ 1 ทาง · ประกาศไม่ได้บอกว่าปลดที่เลเวลเท่าไร และไม่ได้แบ่งตามสาย (ลำดับคอลัมน์ตามที่ประกาศเขียน)',
+     'เลเวลสกิลอาวุธตามค่าตีบวก (+0 Lv.5 · +7 Lv.8 · +10 Lv.11) และหน้าต่างสกิลนับ Level Gem ของสกิลอาวุธแล้ว (เช่น Lv.11 + เจม = Lv.15)'], 'ประกาศอัปเดตในเกม 18 ธ.ค. 2569'),
+  'proc-ice-shard': aw([['p1', 'ทาง 1'], ['p2', 'ทาง 2'], ['p3', 'ทาง 3']], [
+    ['ขั้น 1', ['เศษแตก', 'โอกาสติดสถานะเพิ่ม (ประกาศบอกแค่ชื่อ)'], ['เศษเจาะ', 'โอกาสติดสถานะเพิ่ม (ประกาศบอกแค่ชื่อ)'], ['พลังน้ำแข็ง', 'โอกาสติดสถานะเพิ่ม (ประกาศบอกแค่ชื่อ)']],
+    ['ขั้น 2', ['ต่อพายุ', 'ต่อเป็น Ice Blizzard 60% หลังรอ 1.5 วิ'], ['เศษประหาร', 'ประกาศบอกแค่ชื่อ'], ['หนาวลึก', 'ประกาศบอกแค่ชื่อ']],
+    ['ขั้น 3', ['พายุทุกสาม', 'ทุกครั้งที่ 3 เรียก Ice Storm'], ['เศษซ้ำ', 'โอกาส 70% ยิงซ้ำ'], ['เศษคู่', 'ประกาศบอกแค่ชื่อ']]],
+    ['สกิลที่ติดจากอาวุธ Frostbrand · ขั้น 1–3 เลือกได้ขั้นละ 1 ทาง ทุกทางของขั้น 1 ได้โอกาสติดสถานะเพิ่ม · Ice Blizzard และ Ice Storm เปิดขั้นตามเลเวล Ice Shard',
+     'เลเวลสกิลอาวุธตามค่าตีบวก (+0 Lv.5 · +7 Lv.8 · +10 Lv.11) และหน้าต่างสกิลนับ Level Gem ของสกิลอาวุธแล้ว · สกิลน้ำแข็งใช้ ATK หรือ MATK ที่สูงกว่า'], 'ประกาศอัปเดตในเกม 18 ธ.ค. 2569'),
   'mending-melody': aw([['radius', 'รัศมี'], ['heal', 'ฮีล'], ['time', 'เวลา / คูลดาวน์']], [
     [10, ['วงเพลงกว้าง', 'รัศมีฮีล +2 ช่อง (5 → 7)'], ['ทำนองอุ่น', 'ฮีลแรงขึ้น +30%'], ['เพลงยาว', 'เต้นนานขึ้น 25% (20 → 25 วิ)']],
     [12, ['วงเพลงใหญ่', 'รัศมีฮีล +3 ช่อง'], ['บทเพลงชุบชีวิต', 'ฮีลแรงขึ้น +50%'], ['พักเพลงสั้น', 'คูลดาวน์ −30%']]],
@@ -856,7 +886,7 @@ const AWAKEN = {'fire-bolt': lanceAwaken('fire'), 'cold-bolt': lanceAwaken('fros
 function awakenSection(a){
   return `<section><h2>ปลุกพลังสกิล (Awakening)</h2>
     <div class="tw"><table><tr><th>ปลด</th>${a.paths.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr>
-    ${a.tiers.map(t => `<tr><td><b>Lv.${t.lv}</b></td>${t.opts.map(([th, en, fx]) => `<td><b>${esc(th)}</b> <span class="note">${esc(en)}</span><br>${esc(fx)}</td>`).join('')}</tr>`).join('')}
+    ${a.tiers.map(t => `<tr><td><b>${typeof t.lv === 'number' ? 'Lv.' + t.lv : esc(t.lv)}</b></td>${t.opts.map(([th, en, fx]) => `<td><b>${esc(th)}</b> <span class="note">${esc(en)}</span><br>${esc(fx)}</td>`).join('')}</tr>`).join('')}
     </table></div>
     <ul class="plain">${a.notes.map(n => `<li class="note">${esc(n)}</li>`).join('')}</ul>
     <p class="note">ข้อมูลจาก${esc(a.src || 'ประกาศในเกม (20 พ.ย. และ 1 ธ.ค. 2569)')} — วิกิทางการยังไม่มีส่วนนี้</p></section>`;
@@ -998,13 +1028,13 @@ const CATS = {
       <label><input type="checkbox" data-k="boss"${st.boss?' checked':''}> มีบอส</label>`,
     match: (m, st) => (!st.star || m.star) && (!st.boss || m.boss),
     text: m => `${m.name} ${m.id} ${m.list.map(x=>x.m.name).join(' ')}`,
-    row: m => ({ic: m.list[0] ? img(monArt(m.list[0].m.id)) : '', name: `${m.star ? `<span style="color:var(--accent)">${tierMark(m).trim()}</span> ` : ''}${esc(m.name)}`,
+    row: m => ({ic: m.list[0] ? img(monArt(m.list[0].m.id)) : '', name: `${m.star ? `<span style="color:var(--accent)">${tierMark(m).trim()}</span> ` : ''}${esc(m.name)}${MAP_NOT_OPEN.has(m.id) ? ' <span class="note">(ยังไม่เปิด)</span>' : ''}`,
       sub: `${m.list.length} ชนิด · ${[...new Set(m.list.map(x=>EL[x.m.element]))].join(' ')}${(d => d.verdict ? ` · ${d.all >= 65 ? 'โดนเวท' : d.all <= 35 ? 'โดนกาย' : 'กาย+เวท'}` : '')(dmgMix(m))}`, right: m.min === m.max ? `Lv.${m.min}` : `Lv.${m.min}–${m.max}`}),
     get: id => mapById.get(id),
     detail: mp => {
       let h = `<div class="dh"><div><h1>${tierMark(mp)}${esc(mp.name)}</h1>
         <div class="sub">มอนเลเวล ${mp.min === mp.max ? mp.min : `${mp.min}–${mp.max}`} · ${mp.list.length} ชนิด</div>
-        <div class="tags">${mp.star ? `<span class="tag star">${mp.moons ? `🌙 ${tierName(mp)}` : '★ แผนที่ดาว'}</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
+        <div class="tags">${mp.star ? `<span class="tag star">${mp.moons ? `🌙 ${tierName(mp)}` : '★ แผนที่ดาว'}</span>` : ''}${mp.boss ? `<span class="tag star">มีบอส</span>` : ''}${MAP_NOT_OPEN.has(mp.id) ? `<span class="tag">ยังไม่เปิด</span>` : ''}${PRESSURE[continentOf(mp.id)] ? `<span class="tag">แรงกดดันทวีปที่ ${continentOf(mp.id)}</span>` : ''}</div></div></div>`;
       if (mp.moons) { const x = mp.list.map(x => x.m).find(m => m.star?.moons && !m.boss) || {}, st = x.star || {};
         h += `<section><h2>🌙 ${tierName(mp)}</h2><p>ระดับใหม่ที่โหดกว่าแผนที่ 2 ดาว: มอนทั่วไป เลือด x${st.hpMultiplier ?? '?'} · สกิลแรง ${st.skillPercent ?? '?'}% · ATK / MATK x1.5 · ตีเร็วขึ้น 30% · ลดดาเมจที่ได้รับ ${x.damageReduction ?? st.reduction ?? '?'}% · บล็อก ${x.block ?? '?'}% · ลดดาเมจคริที่ได้รับ ${x.critCut ?? '?'}%${x.penetration ? ` · เจาะเกราะ ${x.penetration}%` : ''} · ไม่ติดมึน · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที</p>
           <p>ดรอปเพิ่ม: Mighty Stone Fragment 0.07% · Rune Forge Fragment 0.03% · Prism Enchant Rune 0.01% · มอน 200 ตัว เกิดใหม่ 7 วิ · แนะนำให้มาเป็นปาร์ตี้ · แชแนลใหม่เปิดเมื่อมีผู้เล่น 14 คน แชแนลละไม่เกิน 15 คน</p>
@@ -1012,12 +1042,13 @@ const CATS = {
       else if (mp.star) { const st = mp.list.map(x => x.m.star).find(Boolean) || {};
         h += `<section><p>แผนที่มีดาว${st.stars ? ` ${st.stars} ดาว` : ''}: มอนทั่วไปเป็นมอนดาว เลือด x${st.hpMultiplier || '?'}${st.skillPercent && st.skillPercent !== 100 ? ` · สกิลมอนแรง ${st.skillPercent}%` : ''} · ลดดาเมจที่ได้รับ ${st.reduction ?? '?'}% · ดูดเลือดรวมกันได้ไม่เกิน ${st.drainCap ?? '?'}% ของ Max HP ต่อวินาที · บอสไม่เปลี่ยน</p></section>`; }
       if (DAILY_TYPE.has(mp.id)) h += `<section><h2>ประเภทดาเมจประจำวัน</h2><p>แผนที่นี้ (เนินทรายแผดเผา · พีระมิดจมทราย · แกนลาวา) แต่ละวันมอนรับดาเมจเต็มจาก<b>ประเภทเดียว</b>: ตีใกล้ / ตีไกล / เวท ประเภทอื่นขึ้น Miss รวมถึงนก ศิลาอาวุธ และสกิลที่ออกเอง (นับตามสายของผู้ตี) · สลับทุกวัน 06:00 น. ทุกวันแต่ละสายมีแผนที่ของตัวเองหนึ่งแผนที่ · ดูป้ายข้างชื่อแผนที่บนแผนที่โลก (ชี้เมาส์ดูของพรุ่งนี้) · บอส MVP รับดาเมจเต็มทุกประเภท</p><p class="note">จากประกาศอัปเดต 5 ธ.ค. 2569</p></section>`;
-      if (MAP_NOTE[mp.id]) h += `<section><h2>จุดสังเกต</h2><p>${MAP_NOTE[mp.id]}</p><p class="note">จากประกาศอัปเดต 13 ธ.ค. 2569</p></section>`;
+      if (MAP_NOTE[mp.id]) h += `<section><h2>จุดสังเกต</h2><p>${MAP_NOTE[mp.id]}</p>${MAP_NOTE_DATE[mp.id] === '' ? '' : `<p class="note">จากประกาศอัปเดต ${MAP_NOTE_DATE[mp.id] || '13 ธ.ค. 2569'}</p>`}</section>`;
       const cs = CARD_SET[mp.id];
       if (cs) h += `<section><h2>ชุดสมุดการ์ด "${esc(mp.name)}"</h2><p>ลงสมุดครบ 4 ใบ${cs.cards ? ` (${cs.cards.join(', ')})` : ''} ได้ <b>${cs.bonus}</b>${cs.more ? ` · ${cs.more}` : ''}</p><p class="note">จากประกาศอัปเดต ${cs.date}</p></section>`;
       const pr = PRESSURE[continentOf(mp.id)];
       if (pr) h += `<section><h2>แรงกดดันทวีปที่ ${continentOf(mp.id)}</h2><p>ดีบัฟติดตัวตลอดเวลาที่อยู่ในแผนที่ของทวีปนี้: ${pr.join(' · ')}</p>
-        <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p></section>`;
+        <p class="note">ดีบัฟหักจากค่าจริงก่อนชนเพดาน: ลดดาเมจเพดาน 60% และบล็อกเพดาน 50% — ถ้าค่าจริงเกินเพดานอยู่แล้ว ดีบัฟจะกินส่วนที่เกินก่อน (เช่น บล็อกจริง 54% ในเมืองเห็น 50% ในทวีปนี้เห็น 49%)</p>
+        <p class="note">ลดแรงกดดันได้ (18 ธ.ค. 2569): เครื่องรางต้านดาว "รอยแยก" ในเมนูผังดาว แรงกดดันทวีปที่ 3 เบาลง 5% ต่อขั้น (+10 เหลือครึ่งเดียว) · ปลดล็อกตามลำดับ ดาว → จันทร์ → อีเธอร์ → รอยแยก ชิ้นถัดไปตีบวกได้เมื่อชิ้นก่อนถึง +5 · กลุ่มดาวในผังดาวบางแผนที่ก็มีดาวหลักลดแรงกดดันทวีปที่ 3</p></section>`;
       const dm = dmgMix(mp);
       if (dm.verdict) h += `<section><h2>โดนดาเมจแบบไหน: กายภาพหรือเวท</h2>
         <p><b>${dm.verdict}</b> — ตีปกติ: เวท ${dm.atkMag}% · กายภาพ ${100 - dm.atkMag}%${dm.skMag != null ? ` · สกิลมอน: เวท ${dm.skMag}% · กายภาพ ${100 - dm.skMag}%` : ''}</p>
@@ -1033,14 +1064,14 @@ const CATS = {
   },
   skills: {
     label:'สกิล',
-    all: SB.skills,
+    all: ALL_SKILLS,
     filters: st => `<input type="search" data-k="q" placeholder="ค้นหาสกิล (ไทย/อังกฤษ)" value="${esc(st.q)}">
-      <select data-k="cls">${opts(Object.fromEntries(SB.classes.map(c => [c.id, `${c.name} · ${c.thai||''}`])), 'ทุกอาชีพ', st.cls)}</select>
+      <select data-k="cls">${opts(Object.fromEntries([...SB.classes.map(c => [c.id, `${c.name} · ${c.thai||''}`]), [WEAPON_CLS, 'สกิลอาวุธ · ติดเองจากอาวุธ']]), 'ทุกอาชีพ', st.cls)}</select>
       <select data-k="kind">${opts({active:'กดใช้',passive:'ติดตัว',toggle:'เปิด/ปิด'}, 'ทุกประเภท', st.kind)}</select>`,
     match: (s, st) => (!st.cls || s.classId === st.cls) && (!st.kind || s.kind === st.kind),
     text: s => `${s.name} ${s.thai} ${s.id} ${className.get(s.classId)||''}`,
     row: s => ({ic: img(skillIcon(s.id)), name: esc(s.name), sub: `${esc(s.thai||'')} · ${esc(className.get(s.classId)||s.classId)}`, right: `Lv.${s.maxLevel}`}),
-    get: id => SB.skills.find(s => s.id === id),
+    get: id => ALL_SKILLS.find(s => s.id === id),
     detail: s => {
       let h = `<div class="dh"><div class="big">${img(skillIcon(s.id))}</div><div><h1>${esc(s.name)}</h1>
         <div class="sub">${esc(s.thai||'')} · ${esc(className.get(s.classId)||s.classId)} (${esc(classThai.get(s.classId)||'')}) · สูงสุด Lv.${s.maxLevel}</div></div></div>`;
